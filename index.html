@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Mesopotamia: Land Between Two Rivers 🏺</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --yellow: #FFE234;
+    --yellow-light: #FFF8C0;
+    --yellow-dark: #E6C800;
+    --brown: #7A4F00;
+    --brown-dark: #4A2E00;
+    --sand: #F5DFA0;
+    --sand-dark: #D4B870;
+    --orange: #E8812A;
+    --white: #FFFDF0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--yellow);
+    min-height: 100vh;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .screen { display: none; width: 100%; height: 100vh; position: absolute; top: 0; left: 0; }
+  .screen.active { display: flex; }
+
+  /* ===================== LOADING ===================== */
+  #loading-screen {
+    position: fixed; inset: 0;
+    background: var(--yellow);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 1rem; z-index: 999;
+    transition: opacity 0.5s;
+  }
+  #loading-screen.hidden { opacity: 0; pointer-events: none; }
+  .loading-text { font-family: 'Fredoka One', cursive; font-size: clamp(1.5rem,4vw,2.5rem); color: var(--brown-dark); }
+  .loading-bar-wrap { width: min(80vw,300px); height: 16px; background: var(--sand); border-radius: 8px; border: 3px solid var(--brown); overflow: hidden; }
+  .loading-bar { height: 100%; background: linear-gradient(90deg, var(--orange), var(--yellow)); border-radius: 6px; animation: loadProgress 1.5s ease-out forwards; }
+  @keyframes loadProgress { from { width:0% } to { width:100% } }
+
+  /* ===================== MENU ===================== */
+  #menu-screen {
+    flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #FFF8C0 0%, #FFE234 60%, #E6C800 100%);
+    position: relative; overflow: hidden; gap: 0.6rem;
+  }
+
+  .floating-emoji {
+    position: absolute; font-size: clamp(1.5rem,3vw,2.5rem);
+    animation: floatUp linear infinite; pointer-events: none; opacity: 0.45;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0.35; }
+    25%  { transform: translateY(-14px) rotate(5deg); opacity: 0.55; }
+    50%  { transform: translateY(-5px) rotate(-4deg); opacity: 0.35; }
+    75%  { transform: translateY(-18px) rotate(3deg); opacity: 0.55; }
+    100% { transform: translateY(0) rotate(0deg); opacity: 0.35; }
+  }
+
+  .sand-dunes {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 70px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 70'%3E%3Cpath d='M0 70 Q150 15 300 45 Q450 70 600 25 Q750 0 900 35 Q1050 65 1200 15 L1200 70Z' fill='%23D4B870' opacity='0.3'/%3E%3C/svg%3E");
+    background-size: cover; pointer-events: none;
+  }
+
+  .title-block {
+    text-align: center; z-index: 10;
+    animation: titleDrop 0.8s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes titleDrop { from { transform: translateY(-60px) scale(0.8); opacity:0 } to { transform: translateY(0) scale(1); opacity:1 } }
+
+  .pot-icon { font-size: clamp(2.5rem,6vw,4.5rem); display: block; animation: bobble 2s ease-in-out infinite; }
+  @keyframes bobble { 0%,100% { transform: translateY(0) rotate(-3deg) } 50% { transform: translateY(-8px) rotate(3deg) } }
+
+  .game-title { font-family: 'Fredoka One', cursive; font-size: clamp(2rem,5.5vw,4rem); color: var(--brown-dark); text-shadow: 3px 3px 0 var(--sand-dark); line-height: 1.1; }
+  .game-subtitle { font-size: clamp(0.75rem,2vw,1rem); color: var(--brown); font-weight: 700; margin-top: 0.3rem; letter-spacing: 2px; text-transform: uppercase; }
+
+  .game-modes {
+    display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center;
+    z-index: 10; animation: fadeUp 0.8s 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+    padding: 0 0.5rem;
+  }
+  @keyframes fadeUp { from { transform: translateY(40px); opacity:0 } to { transform: translateY(0); opacity:1 } }
+
+  .mode-card {
+    background: var(--white); border: 3px solid var(--brown); border-radius: 16px;
+    padding: clamp(0.7rem,2vw,1.1rem) clamp(0.9rem,2.5vw,1.5rem);
+    cursor: pointer; text-align: center; min-width: clamp(100px,16vw,145px);
+    box-shadow: 4px 4px 0 var(--brown); transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .mode-card:hover, .mode-card:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--brown); }
+  .mode-icon { font-size: clamp(1.6rem,3.5vw,2.4rem); display: block; margin-bottom: 0.3rem; }
+  .mode-name { font-family: 'Fredoka One', cursive; font-size: clamp(0.85rem,2vw,1.15rem); color: var(--brown-dark); }
+  .mode-desc { font-size: clamp(0.6rem,1.3vw,0.72rem); color: var(--brown); margin-top: 0.2rem; font-weight: 600; }
+
+  .mode-card.gov  { border-color:#C0392B; box-shadow:4px 4px 0 #C0392B; }
+  .mode-card.mil  { border-color:#E67E22; box-shadow:4px 4px 0 #E67E22; }
+  .mode-card.eco  { border-color:#27AE60; box-shadow:4px 4px 0 #27AE60; }
+  .mode-card.edu  { border-color:#2980B9; box-shadow:4px 4px 0 #2980B9; }
+  .mode-card.soc  { border-color:#8E44AD; box-shadow:4px 4px 0 #8E44AD; }
+  .mode-card.gov:hover  { box-shadow:1px 1px 0 #C0392B; }
+  .mode-card.mil:hover  { box-shadow:1px 1px 0 #E67E22; }
+  .mode-card.eco:hover  { box-shadow:1px 1px 0 #27AE60; }
+  .mode-card.edu:hover  { box-shadow:1px 1px 0 #2980B9; }
+  .mode-card.soc:hover  { box-shadow:1px 1px 0 #8E44AD; }
+
+  /* ===================== RANK SCREEN ===================== */
+  #rank-screen {
+    flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #FFF0C0 0%, #FFE234 55%, #C8A800 100%);
+    position: relative; overflow: hidden; gap: 0.5rem;
+  }
+
+  .rank-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.3rem,4vw,2.2rem);
+    color: var(--brown-dark);
+    text-align: center;
+    z-index: 10;
+    text-shadow: 2px 2px 0 var(--sand-dark);
+  }
+  .rank-subtitle {
+    font-size: clamp(0.65rem,1.8vw,0.9rem);
+    color: var(--brown);
+    font-weight: 700;
+    text-align: center;
+    z-index: 10;
+    max-width: 480px;
+    padding: 0 1rem;
+  }
+
+  .pyramid-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 4px; z-index: 10;
+    animation: fadeUp 0.6s 0.2s both;
+    width: 100%; max-width: 560px; padding: 0 1rem;
+  }
+
+  .rank-tier {
+    display: flex; align-items: center;
+    border-radius: 12px;
+    border: 3px solid rgba(0,0,0,0.18);
+    padding: clamp(0.5rem,1.5vw,0.75rem) clamp(0.8rem,2vw,1.2rem);
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15), 0 2px 0 rgba(0,0,0,0.12);
+    gap: 0.8rem; position: relative; overflow: hidden;
+  }
+
+  .rank-tier[data-rank="king"]     { width: 36%; min-width: 200px; }
+  .rank-tier[data-rank="soldier"]  { width: 52%; min-width: 240px; }
+  .rank-tier[data-rank="priest"]   { width: 68%; min-width: 280px; }
+  .rank-tier[data-rank="farmer"]   { width: 84%; min-width: 300px; }
+  .rank-tier[data-rank="enslaved"] { width: 100%; min-width: 300px; }
+
+  .rank-tier:hover, .rank-tier:active {
+    transform: scale(1.03) translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+    filter: brightness(1.06);
+  }
+
+  .rank-tier[data-rank="king"]     { background: linear-gradient(135deg, #FFD700, #FFA500); }
+  .rank-tier[data-rank="soldier"]  { background: linear-gradient(135deg, #E67E22, #C0392B); }
+  .rank-tier[data-rank="priest"]   { background: linear-gradient(135deg, #9B59B6, #6C3483); }
+  .rank-tier[data-rank="farmer"]   { background: linear-gradient(135deg, #27AE60, #1E8449); }
+  .rank-tier[data-rank="enslaved"] { background: linear-gradient(135deg, #636e72, #2d3436); }
+
+  .rank-emoji { font-size: clamp(1.4rem,3.5vw,2rem); flex-shrink: 0; }
+
+  .rank-info { flex: 1; min-width: 0; }
+  .rank-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(0.85rem,2.5vw,1.2rem);
+    color: white;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+    white-space: nowrap;
+  }
+  .rank-desc {
+    font-size: clamp(0.58rem,1.5vw,0.75rem);
+    color: rgba(255,255,255,0.88);
+    font-weight: 700;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rank-badge {
+    background: rgba(0,0,0,0.22);
+    border-radius: 20px;
+    padding: 0.2rem 0.5rem;
+    font-size: clamp(0.55rem,1.4vw,0.7rem);
+    color: rgba(255,255,255,0.95);
+    font-weight: 800;
+    white-space: nowrap;
+    flex-shrink: 0;
+    letter-spacing: 0.5px;
+  }
+
+  .rank-tier::after {
+    content: '';
+    position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.4s;
+    pointer-events: none;
+  }
+  .rank-tier:hover::after { left: 150%; }
+
+  .rank-back-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(0.8rem,2vw,1rem);
+    background: var(--white);
+    color: var(--brown-dark);
+    border: 3px solid var(--brown-dark);
+    border-radius: 10px;
+    padding: 0.4rem 1rem;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--brown-dark);
+    z-index: 10;
+    transition: transform 0.1s;
+  }
+  .rank-back-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--brown-dark); }
+
+  /* ===================== GAME SCREEN ===================== */
+  #game-screen { flex-direction: column; background: radial-gradient(ellipse at top, #FFF8C0 0%, #FFE234 50%, #E6C800 100%); position: relative; }
+
+  .game-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: clamp(0.35rem,1.2vw,0.7rem) clamp(0.5rem,1.8vw,1rem);
+    background: var(--brown-dark); color: var(--yellow-light); flex-shrink: 0; gap: 0.4rem;
+  }
+
+  .header-left { display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0; }
+
+  .btn-back {
+    background: var(--yellow); color: var(--brown-dark);
+    border: 2px solid var(--sand-dark); border-radius: 8px;
+    padding: 0.25rem 0.6rem; font-family: 'Fredoka One', cursive;
+    font-size: clamp(0.75rem,1.8vw,0.95rem); cursor: pointer; transition: transform 0.1s; flex-shrink: 0;
+  }
+  .btn-back:active { transform: scale(0.93); }
+
+  .game-mode-label { font-family: 'Fredoka One', cursive; font-size: clamp(0.75rem,2vw,1.05rem); color: var(--yellow); white-space: nowrap; }
+
+  .rank-indicator {
+    display: flex; align-items: center; gap: 0.3rem;
+    padding: 0.2rem 0.5rem; border-radius: 20px;
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(0.65rem,1.7vw,0.9rem);
+    color: white; flex-shrink: 0;
+  }
+
+  .score-display {
+    font-family: 'Fredoka One', cursive; font-size: clamp(0.95rem,2.8vw,1.5rem);
+    color: var(--yellow); text-align: center; flex-shrink: 0;
+  }
+  .score-label { font-size: clamp(0.5rem,1.3vw,0.7rem); color: var(--sand); display: block; font-family: 'Nunito'; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+
+  .lives-display { display: flex; gap: 0.15rem; font-size: clamp(0.9rem,2.2vw,1.3rem); flex-shrink: 0; flex-wrap: wrap; max-width: 120px; justify-content: flex-end; }
+  .heart { transition: transform 0.3s; }
+  .heart.lost { opacity: 0.2; transform: scale(0.75); }
+
+  .timer-bar-wrap { height: 5px; background: rgba(0,0,0,0.18); flex-shrink: 0; }
+  .timer-bar { height: 100%; background: linear-gradient(90deg, #27AE60, #FFE234, #E67E22, #C0392B); transition: width 0.08s linear; }
+
+  .danger-strip {
+    display: none;
+    background: #C0392B; color: white; text-align: center;
+    font-family: 'Fredoka One', cursive; font-size: clamp(0.62rem,1.5vw,0.8rem);
+    padding: 3px 0; letter-spacing: 1px; flex-shrink: 0;
+  }
+  .danger-strip.visible { display: block; }
+
+  /* ===================== ARENA ===================== */
+  #game-arena { flex: 1; position: relative; overflow: hidden; cursor: crosshair; }
+
+  .falling-item {
+    position: absolute; display: flex; flex-direction: column;
+    align-items: center; cursor: pointer; z-index: 10;
+    will-change: transform; text-align: center;
+  }
+
+  .item-bubble {
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.22), inset 0 -4px 0 rgba(0,0,0,0.15), inset 0 4px 0 rgba(255,255,255,0.3);
+    border: 3px solid rgba(255,255,255,0.35); position: relative; overflow: hidden;
+    transition: transform 0.08s;
+  }
+  .item-bubble::after {
+    content: ''; position: absolute; top: 14%; left: 18%; width: 28%; height: 18%;
+    background: rgba(255,255,255,0.4); border-radius: 50%; pointer-events: none;
+  }
+  .item-label {
+    font-family: 'Fredoka One', cursive; color: var(--brown-dark);
+    font-size: clamp(0.52rem,1.4vw,0.75rem); margin-top: 0.25rem;
+    background: rgba(255,248,192,0.92); padding: 2px 6px; border-radius: 7px;
+    border: 1.5px solid var(--sand-dark); line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .falling-item:active .item-bubble { transform: scale(0.82); }
+
+  .slam-effect {
+    position: absolute; pointer-events: none; z-index: 50; font-size: 2rem;
+    animation: slamOut 0.45s ease-out forwards;
+  }
+  @keyframes slamOut { 0% { transform:scale(0.5); opacity:1 } 50% { transform:scale(2) rotate(15deg); opacity:0.8 } 100% { transform:scale(0.2) rotate(-30deg) translateY(-40px); opacity:0 } }
+
+  .score-pop {
+    position: absolute; pointer-events: none; z-index: 60;
+    font-family: 'Fredoka One', cursive; font-size: clamp(1.1rem,2.8vw,1.8rem);
+    animation: scorePop 0.75s ease-out forwards;
+  }
+  @keyframes scorePop { 0% { transform:translateY(0) scale(1); opacity:1 } 100% { transform:translateY(-70px) scale(0.5); opacity:0 } }
+
+  .miss-flash {
+    position: fixed; inset: 0; background: rgba(192,57,43,0.28);
+    pointer-events: none; z-index: 100; animation: missFlash 0.35s ease-out forwards;
+  }
+  @keyframes missFlash { 0% { opacity:1 } 100% { opacity:0 } }
+
+  .combo-display {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    font-family: 'Fredoka One', cursive; font-size: clamp(1.1rem,3.5vw,2rem);
+    color: #E67E22; text-shadow: 2px 2px 0 var(--brown-dark);
+    z-index: 30; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+  }
+  .combo-display.visible { opacity: 1; animation: comboPulse 0.35s ease-out; }
+  @keyframes comboPulse { 0% { transform:translateX(-50%) scale(1.6) } 100% { transform:translateX(-50%) scale(1) } }
+
+  /* ===================== QUESTION PANEL ===================== */
+  .question-panel {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: var(--brown-dark); color: var(--yellow-light);
+    padding: clamp(0.5rem,1.8vw,0.85rem); z-index: 20;
+    border-top: 3px solid var(--sand-dark);
+  }
+  .question-text {
+    font-family: 'Fredoka One', cursive; font-size: clamp(0.82rem,2.3vw,1.2rem);
+    text-align: center; color: var(--yellow); margin-bottom: 0.4rem;
+  }
+  .answer-hint { font-size: clamp(0.6rem,1.6vw,0.8rem); text-align: center; color: var(--sand); font-weight: 600; }
+
+  /* ===================== PAUSE ===================== */
+  .pause-overlay {
+    display: none; position: absolute; inset: 0;
+    background: rgba(74,46,0,0.85); z-index: 150;
+    align-items: center; justify-content: center; flex-direction: column; gap: 1.5rem;
+  }
+  .pause-overlay.visible { display: flex; }
+  .pause-title { font-family: 'Fredoka One', cursive; font-size: clamp(2rem,6vw,3.5rem); color: var(--yellow); }
+
+  /* ===================== RESULT ===================== */
+  #result-screen {
+    flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse, #FFF8C0 0%, #FFE234 70%); z-index: 200;
+  }
+
+  .result-card {
+    background: var(--white); border: 4px solid var(--brown-dark); border-radius: 22px;
+    padding: clamp(1.2rem,3.5vw,2.2rem); text-align: center;
+    box-shadow: 7px 7px 0 var(--brown-dark); max-width: min(92vw,480px); width: 100%;
+    animation: resultBounce 0.55s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes resultBounce { from { transform:scale(0.5) rotate(-5deg); opacity:0 } to { transform:scale(1); opacity:1 } }
+
+  .result-emoji { font-size: clamp(2.5rem,7vw,4.5rem); display: block; margin-bottom: 0.4rem; }
+  .result-title { font-family: 'Fredoka One', cursive; font-size: clamp(1.5rem,4.5vw,2.6rem); color: var(--brown-dark); }
+  .result-rank-badge {
+    display: inline-block; padding: 0.25rem 0.9rem; border-radius: 20px;
+    font-family: 'Fredoka One', cursive; font-size: clamp(0.7rem,2vw,0.9rem);
+    color: white; margin: 0.4rem auto;
+  }
+  .result-score { font-family: 'Fredoka One', cursive; font-size: clamp(1rem,3vw,1.8rem); color: var(--orange); margin: 0.3rem 0; }
+  .fact-box {
+    background: var(--yellow-light); border: 2px solid var(--sand-dark); border-radius: 12px;
+    padding: 0.7rem 0.9rem; margin: 0.8rem 0;
+    font-size: clamp(0.7rem,1.8vw,0.88rem); color: var(--brown); font-weight: 700; line-height: 1.5;
+  }
+  .fact-label { font-family: 'Fredoka One', cursive; color: var(--brown-dark); font-size: clamp(0.75rem,1.8vw,0.9rem); }
+  .result-buttons { display: flex; gap: 0.8rem; justify-content: center; margin-top: 0.9rem; flex-wrap: wrap; }
+
+  .btn-primary, .btn-secondary {
+    font-family: 'Fredoka One', cursive; font-size: clamp(0.85rem,2.3vw,1.1rem);
+    padding: 0.6rem 1.3rem; border-radius: 10px; border: 3px solid; cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s; box-shadow: 3px 3px 0;
+  }
+  .btn-primary { background: var(--yellow); color: var(--brown-dark); border-color: var(--brown-dark); box-shadow: 3px 3px 0 var(--brown-dark); }
+  .btn-secondary { background: var(--white); color: var(--brown); border-color: var(--brown); box-shadow: 3px 3px 0 var(--brown); }
+  .btn-primary:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--brown-dark); }
+  .btn-secondary:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--brown); }
+</style>
+<style>:root{--grade:#FCEDA3;--deep:#6B4511;--cream:#fffdf7;--clay:inset 2px 3px 4px #ffffffb3,inset -3px -5px 7px #24122221,0 5px 0 color-mix(in srgb,var(--deep) 42%,transparent),0 10px 20px #32212c20}
+body{background:radial-gradient(ellipse at top left,var(--cream),transparent 65%),var(--grade)!important;font-family:'Avenir Next',Arial,sans-serif}
+h1,h2,h3,.brand-font,.game-title{font-family:'Avenir Next',Arial,sans-serif!important;font-weight:900;letter-spacing:-.025em}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:4px solid #1471b8;outline-offset:3px}
+button:not(:disabled){cursor:pointer}
+.setup-box,.mode-card,.play-card,.stat-box,.win-card,.topbar,.question-card,.results-card,main.rounded-3xl,.card,.passage,.card-front,.card-back,.backface-hidden,.dialogue-panel,#cabinet,.btn-touch,.rounded-2xl.shadow-lg{border:3px solid color-mix(in srgb,var(--deep) 45%,white);border-radius:22px;box-shadow:var(--clay)!important}
+button:not(.remove-btn):not(.crossword-cell),select{box-shadow:inset 1px 2px 2px #ffffff69,inset -1px -3px 4px #0002,0 3px 0 #29192844;border-radius:14px}
+button:active:not(:disabled){translate:0 2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:root{--yellow:#fceda3;--yellow-light:#fff7cc;--brown:#6b4511}.mode-card{border-width:4px}</style></head>
+<body>
+
+<!-- Loading -->
+<div id="loading-screen">
+  <span style="font-size:5rem">🏺</span>
+  <div class="loading-text">Loading Mesopotamia...</div>
+  <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+</div>
+
+<!-- ==================== MENU SCREEN ==================== -->
+<div id="menu-screen" class="screen">
+  <div class="sand-dunes"></div>
+  <span class="floating-emoji" style="top:8%;left:5%;animation-duration:4s">⚔️</span>
+  <span class="floating-emoji" style="top:12%;right:6%;animation-duration:5s;animation-delay:.5s">📜</span>
+  <span class="floating-emoji" style="top:78%;left:9%;animation-duration:6s;animation-delay:1s">🌾</span>
+  <span class="floating-emoji" style="top:72%;right:6%;animation-duration:4.5s;animation-delay:1.5s">👑</span>
+  <span class="floating-emoji" style="top:42%;left:2%;animation-duration:5.5s;animation-delay:.8s">💰</span>
+  <span class="floating-emoji" style="top:38%;right:3%;animation-duration:3.8s;animation-delay:.3s">🏰</span>
+
+  <div class="title-block">
+    <span class="pot-icon">🏺</span>
+    <div class="game-title">Mesopotamia</div>
+    <div class="game-title" style="font-size:clamp(1.1rem,2.8vw,2rem);margin-top:0.15rem">Land Between Two Rivers</div>
+    <div class="game-subtitle">How We Organize Ourselves</div>
+  </div>
+
+  <div class="game-modes">
+    <div class="mode-card" style="border-color:var(--brown)" onclick="chooseMode('all')"><span class="mode-icon">🎯</span><div class="mode-name">Mix It Up!</div><div class="mode-desc">All 5 elements</div></div>
+    <div class="mode-card gov" onclick="chooseMode('government')"><span class="mode-icon">🏛️</span><div class="mode-name">Government</div><div class="mode-desc">Laws & leaders</div></div>
+    <div class="mode-card mil" onclick="chooseMode('military')"><span class="mode-icon">⚔️</span><div class="mode-name">Military</div><div class="mode-desc">Weapons & war</div></div>
+    <div class="mode-card eco" onclick="chooseMode('economy')"><span class="mode-icon">💰</span><div class="mode-name">Economy</div><div class="mode-desc">Trade & farming</div></div>
+    <div class="mode-card edu" onclick="chooseMode('education')"><span class="mode-icon">📜</span><div class="mode-name">Education</div><div class="mode-desc">Writing & school</div></div>
+    <div class="mode-card soc" onclick="chooseMode('social')"><span class="mode-icon">👑</span><div class="mode-name">Society</div><div class="mode-desc">Ranks & power</div></div>
+  </div>
+
+  <div style="margin-top:0.8rem;font-size:clamp(0.6rem,1.6vw,0.8rem);color:var(--brown);font-weight:700;z-index:10;text-align:center;letter-spacing:1px">
+    👆 Choose a topic — then pick your rank in society!
+  </div>
+</div>
+
+<!-- ==================== RANK SCREEN ==================== -->
+<div id="rank-screen" class="screen">
+  <div class="sand-dunes" style="opacity:0.4"></div>
+
+  <div class="rank-title" style="z-index:10">⚖️ Choose Your Place in Society</div>
+  <div class="rank-subtitle">Your rank decides how hard the game will be.<br>Kings have it easy. The enslaved have ONE chance.</div>
+
+  <div class="pyramid-wrap">
+    <div class="rank-tier" data-rank="king"     onclick="startGame('king')">    <span class="rank-emoji">👑</span><div class="rank-info"><div class="rank-name">King</div><div class="rank-desc">Only correct answers fall — no tricks</div></div><div class="rank-badge">∞ LIVES • EASY</div></div>
+    <div class="rank-tier" data-rank="soldier"  onclick="startGame('soldier')"> <span class="rank-emoji">⚔️</span><div class="rank-info"><div class="rank-name">Soldier</div><div class="rank-desc">Moderate speed • Room for error</div></div><div class="rank-badge">7 LIVES • MEDIUM</div></div>
+    <div class="rank-tier" data-rank="priest"   onclick="startGame('priest')">  <span class="rank-emoji">🙏</span><div class="rank-info"><div class="rank-name">Priest</div><div class="rank-desc">Normal speed • No color hints</div></div><div class="rank-badge">5 LIVES • HARD</div></div>
+    <div class="rank-tier" data-rank="farmer"   onclick="startGame('farmer')">  <span class="rank-emoji">🌾</span><div class="rank-info"><div class="rank-name">Farmer</div><div class="rank-desc">Fast fall • No color hints</div></div><div class="rank-badge">2 LIVES • VERY HARD</div></div>
+    <div class="rank-tier" data-rank="enslaved" onclick="startGame('enslaved')"><span class="rank-emoji">😔</span><div class="rank-info"><div class="rank-name">Enslaved</div><div class="rank-desc">Blazing speed • No color hints</div></div><div class="rank-badge">1 LIFE • EXTREME</div></div>
+  </div>
+
+  <button class="rank-back-btn" onclick="goHome()">← Back</button>
+</div>
+
+<!-- ==================== GAME SCREEN ==================== -->
+<div id="game-screen" class="screen">
+  <div class="danger-strip" id="danger-strip">⚠️ ENSLAVED MODE — ONE MISTAKE AND IT'S OVER ⚠️</div>
+  <div class="game-header">
+    <div class="header-left">
+      <button class="btn-back" onclick="confirmBack()">← Home</button>
+      <div class="game-mode-label" id="mode-label">🎯</div>
+    </div>
+    <div class="score-display">
+      <span class="score-label">Score</span>
+      <span id="score-val">0</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.4rem;flex-shrink:0">
+      <div class="rank-indicator" id="rank-indicator">👑 King</div>
+      <div class="lives-display" id="lives-display">❤️❤️❤️</div>
+    </div>
+  </div>
+  <div class="timer-bar-wrap">
+    <div class="timer-bar" id="timer-bar"></div>
+  </div>
+  <div id="game-arena">
+    <div class="combo-display" id="combo-display"></div>
+    <div class="question-panel">
+      <div class="question-text" id="question-text">Loading...</div>
+      <div class="answer-hint" id="answer-hint">👆 Tap the correct answer!</div>
+    </div>
+  </div>
+  <div class="pause-overlay" id="pause-overlay">
+    <div class="pause-title">⏸ Paused</div>
+    <button class="btn-primary" onclick="resumeGame()">▶ Resume</button>
+    <button class="btn-secondary" onclick="goHome()">🏠 Home</button>
+  </div>
+</div>
+
+<!-- ==================== RESULT SCREEN ==================== -->
+<div id="result-screen" class="screen">
+  <div class="result-card">
+    <span class="result-emoji" id="result-emoji">🏆</span>
+    <div class="result-title" id="result-title">Amazing!</div>
+    <div class="result-rank-badge" id="result-rank-badge">👑 King</div>
+    <div class="result-score" id="result-score">Score: 0</div>
+    <div class="fact-box">
+      <div class="fact-label">⚡ Did you know?</div>
+      <div id="fact-text">Loading...</div>
+    </div>
+    <div class="result-buttons">
+      <button class="btn-primary" onclick="restartGame()">🔄 Play Again</button>
+      <button class="btn-secondary" onclick="goHome()">🏠 Home</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// RANK / DIFFICULTY CONFIG
+// Each rank maps to a full difficulty profile
+// =====================================================================
+const RANKS = {
+  king: {
+    label:'King',     emoji:'👑',
+    lives: Infinity,
+    speedMin:1.4, speedMax:2.0,
+    timerSpeed:0.10,
+    spawnDelay:2000,
+    hideCorrect:false,
+    kingOnly:true,                 // only the correct answer spawns
+    badgeColor:'#E6A000'
+  },
+  soldier: {
+    label:'Soldier',  emoji:'⚔️',
+    lives:7,
+    speedMin:2.2, speedMax:3.2,
+    timerSpeed:0.25,
+    spawnDelay:1600,
+    hideCorrect:false,
+    kingOnly:false,
+    badgeColor:'#C0392B'
+  },
+  priest: {
+    label:'Priest',   emoji:'🙏',
+    lives:5,
+    speedMin:3.2, speedMax:4.4,
+    timerSpeed:0.42,
+    spawnDelay:1350,
+    hideCorrect:true,              // no color hint — all bubbles look the same
+    kingOnly:false,
+    badgeColor:'#8E44AD'
+  },
+  farmer: {
+    label:'Farmer',   emoji:'🌾',
+    lives:2,
+    speedMin:4.8, speedMax:6.2,
+    timerSpeed:0.70,
+    spawnDelay:1050,
+    hideCorrect:true,              // no color hint — all bubbles look the same
+    kingOnly:false,
+    badgeColor:'#27AE60'
+  },
+  enslaved: {
+    label:'Enslaved', emoji:'😔',
+    lives:1,
+    speedMin:7.0, speedMax:10.0,
+    timerSpeed:1.15,
+    spawnDelay:780,
+    hideCorrect:true,
+    kingOnly:false,
+    badgeColor:'#636e72'
+  }
+};
+
+// =====================================================================
+// QUESTION DATA — all answers drawn exclusively from PowerPoint vocabulary
+// Wrong answers are always plausible terms from the same topic,
+// so students must actually read and think, not just rule out nonsense.
+// =====================================================================
+const QUESTIONS = {
+  government:[
+    {
+      q:"What is a city-state?",
+      correct:"A city that rules itself",
+      wrong:["A list of laws","A stone pillar","A type of punishment"],
+      color:"#C0392B",emoji:"🏛️",
+      fact:"Mesopotamia had many city-states — Ur, Uruk, and Babylon each had their own king and their own laws!"
+    },
+    {
+      q:"What do we call a written list of rules for everyone to follow?",
+      correct:"A law code",
+      wrong:["A city-state","A stele","Social class"],
+      color:"#C0392B",emoji:"📜",
+      fact:"Hammurabi created one of the world's first law codes — 282 laws carved in stone for all to see!"
+    },
+    {
+      q:"Who created one of the world's first written law codes?",
+      correct:"King Hammurabi",
+      wrong:["A priest","A scribe","A soldier"],
+      color:"#C0392B",emoji:"👑",
+      fact:"Hammurabi was king of Babylon. His 282 laws covered everything from trade to punishment!"
+    },
+    {
+      q:"What is a stele?",
+      correct:"A stone pillar with laws carved on it",
+      wrong:["A written law code","A city-state","A social class"],
+      color:"#C0392B",emoji:"🗿",
+      fact:"Hammurabi's stele stood nearly 7 feet tall and was placed in public so every citizen could read the laws!"
+    },
+    {
+      q:"What decided how harsh your punishment was under Hammurabi's Code?",
+      correct:"Your social class",
+      wrong:["Your city-state","The stele","The law code"],
+      color:"#C0392B",emoji:"⚖️",
+      fact:"Wealthy people often paid fines; poorer people faced much harsher punishments for the very same crime!"
+    },
+    {
+      q:"What do we call the groups people belonged to in Mesopotamian society?",
+      correct:"Social classes",
+      wrong:["City-states","Law codes","Steles"],
+      color:"#C0392B",emoji:"👥",
+      fact:"Your social class in Mesopotamia decided nearly everything — your job, your rights, and even your punishment!"
+    },
+    {
+      q:"Hammurabi's laws were carved into a stele. Where was it placed?",
+      correct:"In a public place for all to see",
+      wrong:["Inside the king's palace","Buried underground","Inside a ziggurat"],
+      color:"#C0392B",emoji:"🗿",
+      fact:"Putting laws in public was important — if you could see the rules, you couldn't say you didn't know them!"
+    }
+  ],
+  military:[
+    {
+      q:"What strong metal were Mesopotamian weapons made from?",
+      correct:"Bronze",
+      wrong:["Stone","Wood","Silver"],
+      color:"#E67E22",emoji:"⚔️",
+      fact:"Bronze weapons — spears, shields, and swords — were much stronger than the stone tools used before them!"
+    },
+    {
+      q:"What fast war vehicle did Mesopotamian soldiers use in battle?",
+      correct:"Chariot",
+      wrong:["Shield","Spear","Bronze armor"],
+      color:"#E67E22",emoji:"🏇",
+      fact:"Chariots were pulled by horses and could carry a driver and a soldier — fast and deadly in battle!"
+    },
+    {
+      q:"What does 'conquer' mean?",
+      correct:"To defeat and take over land",
+      wrong:["To trade with soldiers","To build a chariot","To make bronze weapons"],
+      color:"#E67E22",emoji:"🏆",
+      fact:"Conquering another city-state meant winning their land, their workers, and their food supplies!"
+    },
+    {
+      q:"Which weapons did Mesopotamian soldiers carry?",
+      correct:"Spears and shields",
+      wrong:["Chariots and bronze","Battles and soldiers","Laws and punishments"],
+      color:"#E67E22",emoji:"🛡️",
+      fact:"Soldiers carried bronze-tipped spears and large shields to protect themselves in close combat!"
+    },
+    {
+      q:"Why did Mesopotamian soldiers fight battles against other city-states?",
+      correct:"To conquer land and gain resources",
+      wrong:["To trade bronze","To build chariots","To write laws"],
+      color:"#E67E22",emoji:"⚔️",
+      fact:"Land meant farmland, and farmland meant food. Winning battles was how city-states grew powerful!"
+    },
+    {
+      q:"What gave Mesopotamian armies an advantage over older armies?",
+      correct:"Bronze weapons and chariots",
+      wrong:["Spears and shields only","Punishments and laws","City-states and soldiers"],
+      color:"#E67E22",emoji:"🏇",
+      fact:"Bronze was stronger than any material used before — combined with fast chariots, Mesopotamian armies were feared!"
+    }
+  ],
+  economy:[
+    {
+      q:"Where was extra food stored and kept safe in Mesopotamia?",
+      correct:"In the ziggurat",
+      wrong:["In a chariot","On a clay tablet","In the edubba"],
+      color:"#27AE60",emoji:"🏯",
+      fact:"Ziggurats were massive stepped temples that also acted as warehouses and banks for the city's grain!"
+    },
+    {
+      q:"What is bartering?",
+      correct:"Trading goods without using metal money",
+      wrong:["Writing on clay tablets","Moving water to crops","Storing food in ziggurats"],
+      color:"#27AE60",emoji:"🔄",
+      fact:"A farmer might trade wheat for a potter's bowl — no coins needed when both sides agree on the swap!"
+    },
+    {
+      q:"What is a scribe?",
+      correct:"A person whose job is writing and keeping records",
+      wrong:["A farmer who grows wheat","A soldier who fights battles","A worker who builds ziggurats"],
+      color:"#27AE60",emoji:"📝",
+      fact:"Scribes recorded trade deals, tax payments, and laws — without them, Mesopotamia's economy would collapse!"
+    },
+    {
+      q:"What is irrigation?",
+      correct:"Moving river water to crops using channels",
+      wrong:["Storing grain in ziggurats","Trading wheat and barley","Writing records on clay tablets"],
+      color:"#27AE60",emoji:"💧",
+      fact:"Irrigation let farmers grow crops far from the river banks — it was one of Mesopotamia's greatest inventions!"
+    },
+    {
+      q:"What crops did Mesopotamian farmers mainly grow and trade?",
+      correct:"Wheat and barley",
+      wrong:["Workers and scribes","Irrigation and barter","Ziggurats and trade"],
+      color:"#27AE60",emoji:"🌾",
+      fact:"Barley was so valuable it was sometimes used as payment — a worker might earn a set amount of barley per day!"
+    },
+    {
+      q:"Instead of metal coins, how did most Mesopotamians pay for goods?",
+      correct:"By bartering — swapping goods directly",
+      wrong:["By writing on clay tablets","By using irrigation channels","By storing wheat in ziggurats"],
+      color:"#27AE60",emoji:"💰",
+      fact:"There was no paper money or coins — a merchant might trade wool for grain, or pottery for silver weights!"
+    },
+    {
+      q:"Which workers kept the Mesopotamian economy running?",
+      correct:"Farmers, weavers, potters, builders, and scribes",
+      wrong:["Only soldiers and kings","Only priests and scribes","Only farmers and chariots"],
+      color:"#27AE60",emoji:"👷",
+      fact:"Mesopotamia had a complex economy — many different jobs all depended on each other to keep the city fed and running!"
+    }
+  ],
+  education:[
+    {
+      q:"What was the name of the Mesopotamian writing system?",
+      correct:"Cuneiform",
+      wrong:["Edubba","Clay tablet","Epic of Gilgamesh"],
+      color:"#2980B9",emoji:"📜",
+      fact:"Cuneiform used wedge-shaped marks pressed into wet clay — over 600 different symbols to learn!"
+    },
+    {
+      q:"What did scribes write on?",
+      correct:"Clay tablets",
+      wrong:["Cuneiform","Edubba walls","Steles"],
+      color:"#2980B9",emoji:"🏺",
+      fact:"Clay tablets were cheap and easy to make — and thousands of them survived 5,000 years underground!"
+    },
+    {
+      q:"What was the edubba?",
+      correct:"A school where scribes were trained",
+      wrong:["A type of writing","A clay tablet","A long story"],
+      color:"#2980B9",emoji:"🏫",
+      fact:"Edubba means 'tablet house.' Students practiced writing cuneiform for hours every single day!"
+    },
+    {
+      q:"Who was allowed to attend the edubba in Mesopotamia?",
+      correct:"Only boys from wealthy families",
+      wrong:["All children equally","Only priests","Only scribes already trained"],
+      color:"#2980B9",emoji:"👦",
+      fact:"Girls and poor children were excluded from school — education was a privilege only for the wealthy!"
+    },
+    {
+      q:"What is the Epic of Gilgamesh?",
+      correct:"One of the world's first written stories",
+      wrong:["A list of laws carved on a stele","A type of cuneiform symbol","A school for scribes"],
+      color:"#2980B9",emoji:"📖",
+      fact:"The Epic of Gilgamesh was written on clay tablets over 4,000 years ago — a king's quest for eternal life!"
+    },
+    {
+      q:"Why did Mesopotamians invent writing?",
+      correct:"To record laws, trade, and stories",
+      wrong:["To decorate clay tablets","To replace the edubba","To teach only the king"],
+      color:"#2980B9",emoji:"✍️",
+      fact:"Writing let Mesopotamia keep track of taxes, laws, and history — without it, a large civilization couldn't function!"
+    },
+    {
+      q:"How many symbols did scribes have to learn to write cuneiform?",
+      correct:"Over 600 symbols",
+      wrong:["Just 26 letters","Only 10 signs","About 50 pictures"],
+      color:"#2980B9",emoji:"🔢",
+      fact:"Learning cuneiform took years — that's why scribes trained at the edubba for most of their childhood!"
+    }
+  ],
+  social:[
+    {
+      q:"Who sat at the very TOP of Mesopotamian society?",
+      correct:"The king",
+      wrong:["Priests","Farmers","Enslaved laborers"],
+      color:"#8E44AD",emoji:"👑",
+      fact:"The king held total power — he made the laws, led the army, and was believed to speak for the gods!"
+    },
+    {
+      q:"Who sat at the very BOTTOM of Mesopotamian society?",
+      correct:"Enslaved laborers",
+      wrong:["Farmers","Women","Priests"],
+      color:"#8E44AD",emoji:"😔",
+      fact:"Enslaved people had no rights and no freedom — they were usually prisoners taken during war."
+    },
+    {
+      q:"What do we call the way a society is divided into groups based on power?",
+      correct:"Social class",
+      wrong:["Government","Society","Priest"],
+      color:"#8E44AD",emoji:"📊",
+      fact:"Social class determined your rights, your job, and your punishment — it touched every part of life in Mesopotamia!"
+    },
+    {
+      q:"What powerful role did priests play in Mesopotamian society?",
+      correct:"They controlled the ziggurats and spoke to the gods",
+      wrong:["They led the army into battle","They trained scribes in the edubba","They farmed wheat and barley"],
+      color:"#8E44AD",emoji:"🙏",
+      fact:"Priests ranked just below the king — they managed enormous amounts of food, land, and religious power!"
+    },
+    {
+      q:"Where did women fit in Mesopotamian society?",
+      correct:"Most had very few rights and little power",
+      wrong:["Women were equal to the king","Women controlled the priests","Women ran the government"],
+      color:"#8E44AD",emoji:"👩",
+      fact:"Women in Mesopotamia could own property in some cases, but most had far fewer rights than men of the same class."
+    },
+    {
+      q:"What job did most ordinary people in Mesopotamia have?",
+      correct:"Farmers",
+      wrong:["Priests","Scribes","Kings"],
+      color:"#8E44AD",emoji:"🌾",
+      fact:"Farmers made up the largest group in Mesopotamia — their wheat and barley fed the entire civilization!"
+    },
+    {
+      q:"Which best describes Mesopotamian society?",
+      correct:"A pyramid — a few powerful people at the top, many workers at the bottom",
+      wrong:["Everyone had equal power","Farmers had the most power","Priests ruled above the king"],
+      color:"#8E44AD",emoji:"🔺",
+      fact:"King → Soldiers → Priests → Farmers → Enslaved Laborers — power decreased the further down you were!"
+    }
+  ]
+};
+
+const FUN_FACTS = [
+  "Mesopotamia means 'Land Between Two Rivers' in ancient Greek! 🌊",
+  "The wheel was invented in Mesopotamia around 3500 BCE! 🎡",
+  "Mesopotamians were among the first people to study astronomy and math! ⭐",
+  "Ancient Mesopotamian farmers used wooden plows pulled by oxen! 🐂",
+  "Babylon's walls were wide enough for two chariots to race side by side on top! 🏇",
+  "Cuneiform is one of the oldest writing systems ever discovered! ✍️",
+  "Mesopotamians brewed beer and used it as payment for workers! 🍺",
+  "The ziggurat of Ur was built around 2100 BCE and still partially stands today! 🏯"
+];
+
+// =====================================================================
+// GAME STATE
+// =====================================================================
+let currentMode     = 'all';
+let currentRank     = 'king';
+let currentQuestions= [];
+let currentQuestion = 0;
+let score           = 0;
+let lives           = Infinity;
+let combo           = 0;
+let gameActive      = false;
+let fallingItems    = [];
+let spawnTimers     = [];
+let questionTimer   = null;
+let timerValue      = 100;
+const TOTAL_QUESTIONS = 10;
+
+const modeLabels = {
+  all:'🎯 Mix It Up!', government:'🏛️ Government', military:'⚔️ Military',
+  economy:'💰 Economy', education:'📜 Education', social:'👑 Society'
+};
+
+function shuffleArray(arr) {
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function buildQuestionPool(mode) {
+  if(mode==='all'){let p=[];Object.values(QUESTIONS).forEach(a=>p.push(...a));return shuffleArray(p).slice(0,TOTAL_QUESTIONS);}
+  return shuffleArray(QUESTIONS[mode]).slice(0,TOTAL_QUESTIONS);
+}
+
+// =====================================================================
+// NAVIGATION
+// =====================================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function chooseMode(mode) {
+  currentMode = mode;
+  showScreen('rank-screen');
+}
+
+function goHome() {
+  gameActive = false;
+  cancelAnimationFrame(questionTimer);
+  clearAllTimers();
+  showScreen('menu-screen');
+  document.getElementById('game-arena').querySelectorAll('.falling-item').forEach(e=>e.remove());
+  document.getElementById('pause-overlay').classList.remove('visible');
+}
+
+function confirmBack() {
+  document.getElementById('pause-overlay').classList.add('visible');
+  gameActive = false;
+}
+
+function resumeGame() {
+  document.getElementById('pause-overlay').classList.remove('visible');
+  gameActive = true;
+  runTimer();
+}
+
+function clearAllTimers() {
+  spawnTimers.forEach(t=>clearTimeout(t));
+  spawnTimers=[];
+  if(questionTimer) cancelAnimationFrame(questionTimer);
+}
+
+// =====================================================================
+// START GAME
+// =====================================================================
+function startGame(rank) {
+  currentRank = rank;
+  const cfg = RANKS[rank];
+  currentQuestions = buildQuestionPool(currentMode);
+  currentQuestion = 0; score = 0; lives = cfg.lives; combo = 0;
+  fallingItems = []; gameActive = true;
+
+  document.getElementById('mode-label').textContent = modeLabels[currentMode];
+  document.getElementById('score-val').textContent = '0';
+
+  const ri = document.getElementById('rank-indicator');
+  ri.textContent = cfg.emoji + ' ' + cfg.label;
+  ri.style.background = cfg.badgeColor;
+
+  document.getElementById('danger-strip').classList.toggle('visible', rank==='enslaved');
+
+  updateLivesDisplay();
+  showScreen('game-screen');
+  document.getElementById('game-arena').querySelectorAll('.falling-item').forEach(e=>e.remove());
+  loadQuestion();
+}
+
+function restartGame() { startGame(currentRank); }
+
+// =====================================================================
+// QUESTION LOOP
+// =====================================================================
+function loadQuestion() {
+  if(currentQuestion >= currentQuestions.length){endGame(true);return;}
+
+  const arena = document.getElementById('game-arena');
+  arena.querySelectorAll('.falling-item').forEach(e=>e.remove());
+  fallingItems = [];
+  clearAllTimers();
+
+  const q = currentQuestions[currentQuestion];
+  document.getElementById('question-text').textContent = 'Q'+(currentQuestion+1)+'/10: '+q.q;
+  document.getElementById('answer-hint').textContent = '👆 Tap the correct answer!';
+
+  timerValue=100;
+  document.getElementById('timer-bar').style.width='100%';
+  runTimer();
+
+  const cfg = RANKS[currentRank];
+  // King mode: only the correct answer falls — no wrong answers to distract
+  const allAnswers = cfg.kingOnly ? [q.correct] : shuffleArray([q.correct,...q.wrong.slice(0,3)]);
+  const arenaRect = arena.getBoundingClientRect();
+
+  allAnswers.forEach((answer,i)=>{
+    const t = setTimeout(()=>{
+      if(!gameActive) return;
+      spawnItem(answer, answer===q.correct, q.color, arenaRect.width, arenaRect.height, q.emoji, cfg);
+    }, i*cfg.spawnDelay);
+    spawnTimers.push(t);
+  });
+}
+
+// =====================================================================
+// SPAWN ITEM
+// =====================================================================
+function spawnItem(text, isCorrect, color, arenaW, arenaH, qEmoji, cfg) {
+  const arena = document.getElementById('game-arena');
+  const panelH = 88;
+  const size = Math.max(62, Math.min(arenaW*0.19, 105));
+
+  const el = document.createElement('div');
+  el.className='falling-item'; el.style.width=size+'px';
+
+  const bubble = document.createElement('div');
+  bubble.className='item-bubble';
+  bubble.style.width=bubble.style.height=size+'px';
+
+  // In enslaved mode correct answer has NO color hint — blends with wrong answers
+  if(isCorrect && !cfg.hideCorrect){
+    bubble.style.background='radial-gradient(circle at 35% 35%,'+lighten(color)+','+color+')';
+    bubble.textContent = qEmoji;
+  } else {
+    bubble.style.background='radial-gradient(circle at 35% 35%,#e8c97a,#c0a030)';
+    bubble.textContent = ['🏺','📜','🌾','⚔️','💰','🗿','🐂','🌊'][Math.floor(Math.random()*8)];
+  }
+  bubble.style.fontSize=(size*0.38)+'px';
+
+  const label = document.createElement('div');
+  label.className='item-label';
+  label.style.maxWidth=(size+20)+'px';
+  label.textContent=text;
+
+  el.appendChild(bubble); el.appendChild(label);
+
+  const margin=size+15;
+  let x=margin+Math.random()*(arenaW-margin*2);
+  let y=-size-10;
+  const vy=cfg.speedMin+Math.random()*(cfg.speedMax-cfg.speedMin);
+  let vx=(Math.random()-0.5)*(vy*0.16);
+  let answered=false, bounces=0, missed=false;
+
+  el.style.left=x+'px'; el.style.top=y+'px';
+  arena.appendChild(el);
+
+  const itemObj={el,isCorrect,answered,y,vy,vx,x,size,bounces,missed};
+  fallingItems.push(itemObj);
+
+  el.addEventListener('pointerdown',e=>{
+    e.stopPropagation();
+    if(answered||!gameActive) return;
+    answered=true; itemObj.answered=true;
+    handleTap(itemObj,isCorrect,e);
+  });
+
+  function animate(){
+    if(!gameActive||answered) return;
+    itemObj.y+=itemObj.vy; itemObj.x+=itemObj.vx;
+
+    const cW=arena.getBoundingClientRect().width;
+    if(itemObj.x<0){itemObj.x=0;itemObj.vx=Math.abs(itemObj.vx);}
+    if(itemObj.x>cW-itemObj.size){itemObj.x=cW-itemObj.size;itemObj.vx=-Math.abs(itemObj.vx);}
+
+    const floorY=arena.getBoundingClientRect().height-panelH-itemObj.size-6;
+
+    if(itemObj.y>=floorY&&itemObj.bounces<2){
+      itemObj.y=floorY;
+      itemObj.vy=-Math.abs(itemObj.vy)*0.6;
+      itemObj.bounces++;
+      if(Math.abs(itemObj.vy)<0.5) itemObj.vy=0;
+    }
+
+    if(itemObj.y>floorY+60&&itemObj.bounces>=2){
+      if(isCorrect&&!itemObj.missed){itemObj.missed=true;handleMiss();}
+      el.remove(); return;
+    }
+
+    el.style.left=itemObj.x+'px'; el.style.top=itemObj.y+'px';
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+}
+
+function lighten(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return 'rgb('+Math.min(255,r+65)+','+Math.min(255,g+65)+','+Math.min(255,b+65)+')';
+}
+
+// =====================================================================
+// TIMER — drains at cfg.timerSpeed per frame; expire = miss
+// =====================================================================
+function runTimer(){
+  if(!gameActive) return;
+  const cfg=RANKS[currentRank];
+  timerValue-=cfg.timerSpeed;
+  if(timerValue<0) timerValue=0;
+  document.getElementById('timer-bar').style.width=timerValue+'%';
+  if(timerValue>0){
+    questionTimer=requestAnimationFrame(runTimer);
+  } else {
+    handleMiss();
+  }
+}
+
+// =====================================================================
+// TAP HANDLER
+// =====================================================================
+function handleTap(itemObj, isCorrect, event){
+  const arena=document.getElementById('game-arena');
+  const rect=arena.getBoundingClientRect();
+  const tapX=(event.clientX-rect.left)||itemObj.x+itemObj.size/2;
+  const tapY=(event.clientY-rect.top)||itemObj.y+itemObj.size/2;
+
+  // Fade out remaining items
+  setTimeout(()=>{
+    arena.querySelectorAll('.falling-item').forEach(el=>{
+      el.style.transition='opacity 0.22s, transform 0.22s';
+      el.style.opacity='0'; el.style.transform='scale(0.4)';
+      setTimeout(()=>el.remove(),220);
+    });
+  }, isCorrect?180:80);
+
+  if(isCorrect){
+    combo++;
+    const bonusStep = currentRank==='enslaved'?20:currentRank==='farmer'?15:currentRank==='priest'?8:5;
+    const pts=10+(combo>1?(combo-1)*bonusStep:0);
+    score+=pts;
+    document.getElementById('score-val').textContent=score;
+    showScorePop('+'+pts, tapX, tapY, '#27AE60');
+
+    if(combo>=2){
+      const cd=document.getElementById('combo-display');
+      cd.textContent='🔥 '+combo+'x COMBO!';
+      cd.classList.add('visible');
+      setTimeout(()=>cd.classList.remove('visible'),1400);
+    }
+
+    const slam=document.createElement('div');
+    slam.className='slam-effect';
+    slam.style.left=(tapX-20)+'px'; slam.style.top=(tapY-20)+'px';
+    slam.textContent='✨';
+    arena.appendChild(slam);
+    setTimeout(()=>slam.remove(),450);
+
+    cancelAnimationFrame(questionTimer);
+    currentQuestion++;
+    setTimeout(()=>{if(gameActive)loadQuestion();},1000);
+
+  } else {
+    combo=0;
+    showScorePop('✗ Wrong!', tapX, tapY, '#C0392B');
+    loseLife();
+  }
+}
+
+function handleMiss(){
+  if(!gameActive) return;
+  combo=0;
+  loseLife();
+}
+
+function loseLife(){
+  if(!gameActive) return;
+  const cfg=RANKS[currentRank];
+  if(cfg.lives!==Infinity){
+    lives=Math.max(0,lives-1);
+    updateLivesDisplay();
+  }
+  const flash=document.createElement('div');
+  flash.className='miss-flash';
+  document.body.appendChild(flash);
+  setTimeout(()=>flash.remove(),380);
+
+  if(cfg.lives!==Infinity&&lives<=0){
+    setTimeout(()=>endGame(false),700);
+  } else {
+    cancelAnimationFrame(questionTimer);
+    setTimeout(()=>{if(gameActive)loadQuestion();},900);
+  }
+}
+
+// =====================================================================
+// DISPLAY
+// =====================================================================
+function updateLivesDisplay(){
+  const display=document.getElementById('lives-display');
+  const cfg=RANKS[currentRank];
+  if(cfg.lives===Infinity){
+    display.innerHTML='<span style="font-family:Fredoka One,cursive;color:#FFD700;font-size:1.3em;line-height:1">∞</span>';
+    return;
+  }
+  const maxShow=Math.min(cfg.lives,7);
+  let html='';
+  for(let i=0;i<maxShow;i++) html+='<span class="heart'+(i>=lives?' lost':'')+'">❤️</span>';
+  display.innerHTML=html;
+}
+
+function showScorePop(text,x,y,color){
+  const arena=document.getElementById('game-arena');
+  const pop=document.createElement('div');
+  pop.className='score-pop'; pop.textContent=text;
+  pop.style.color=color; pop.style.left=x+'px'; pop.style.top=y+'px';
+  arena.appendChild(pop);
+  setTimeout(()=>pop.remove(),750);
+}
+
+// =====================================================================
+// END GAME
+// =====================================================================
+function endGame(won){
+  gameActive=false;
+  cancelAnimationFrame(questionTimer);
+  clearAllTimers();
+
+  const cfg=RANKS[currentRank];
+  let emoji,title;
+
+  if(!won){
+    const msgs={king:['😂','Even Kings Stumble!'],soldier:['😤','Fallen in Battle!'],priest:['🙏','The Gods Are Displeased!'],farmer:['😓','A Tough Harvest!'],enslaved:['😔','No Second Chances...']};
+    [emoji,title]=msgs[currentRank];
+  } else if(currentRank==='enslaved'){
+    emoji='🔥'; title='UNSTOPPABLE!';
+  } else if(score>=TOTAL_QUESTIONS*28){
+    emoji='🏆'; title='Legendary Scribe!';
+  } else if(score>=TOTAL_QUESTIONS*16){
+    emoji='⭐'; title='Great Work!';
+  } else if(score>=TOTAL_QUESTIONS*8){
+    emoji='👍'; title='Good Job!';
+  } else {
+    emoji='📖'; title='Keep Learning!';
+  }
+
+  document.getElementById('result-emoji').textContent=emoji;
+  document.getElementById('result-title').textContent=title;
+  document.getElementById('result-score').textContent='Score: '+score+' pts';
+  document.getElementById('fact-text').textContent=FUN_FACTS[Math.floor(Math.random()*FUN_FACTS.length)];
+  const rb=document.getElementById('result-rank-badge');
+  rb.textContent=cfg.emoji+' Played as: '+cfg.label;
+  rb.style.background=cfg.badgeColor;
+
+  showScreen('result-screen');
+}
+
+// =====================================================================
+// INIT
+// =====================================================================
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loading-screen').classList.add('hidden');
+    setTimeout(()=>{
+      document.getElementById('loading-screen').style.display='none';
+      showScreen('menu-screen');
+    },500);
+  },1700);
+});
+
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+</script>
+</body>
+</html>
