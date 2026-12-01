@@ -115,105 +115,32 @@
 
   /* ===================== RANK SCREEN ===================== */
   #rank-screen {
-    flex-direction: column; align-items: center; justify-content: center;
-    background: #FFF0C0;
-    position: relative; overflow: hidden; gap: 0.5rem;
+    flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 12px; height: 100dvh; padding: 14px 10px; overflow-y: auto;
+    touch-action: pan-y; overscroll-behavior: contain;
   }
-
-  .rank-title {
-    font-family: 'Fredoka One', cursive;
-    font-size: clamp(1.3rem,4vw,2.2rem);
-    color: var(--brown-dark);
-    text-align: center;
-    z-index: 10;
-    text-shadow: 2px 2px 0 var(--sand-dark);
-  }
-  .rank-subtitle {
-    font-size: clamp(0.65rem,1.8vw,0.9rem);
-    color: var(--brown);
-    font-weight: 700;
-    text-align: center;
-    z-index: 10;
-    max-width: 480px;
-    padding: 0 1rem;
-  }
-
-  .pyramid-wrap {
-    display: flex; flex-direction: column; align-items: center;
-    gap: 4px; z-index: 10;
-    animation: fadeUp 0.6s 0.2s both;
-    width: 100%; max-width: 560px; padding: 0 1rem;
-  }
-
+  .rank-title { margin-top: auto; text-align: center; font: 900 clamp(23px,3vw,34px)/1.15 Arial,sans-serif; color: #6b4511; }
+  #rank-screen > * { flex-shrink: 0; }
+  #rank-screen .rank-back-btn { margin-bottom: auto; }
+  .pyramid-wrap { width: min(100%,720px); display: grid; justify-items: center; gap: 7px; }
   .rank-tier {
-    display: flex; align-items: center;
-    border-radius: 12px;
-    border: 3px solid rgba(0,0,0,0.18);
-    padding: clamp(0.5rem,1.5vw,0.75rem) clamp(0.8rem,2vw,1.2rem);
-    cursor: pointer;
-    transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15), 0 2px 0 rgba(0,0,0,0.12);
-    gap: 0.8rem; position: relative; overflow: hidden;
+    display: grid; justify-items: center; align-content: center; gap: 3px;
+    padding: 8px 12px; border: 2px solid #ac915b; border-radius: 14px;
+    font: 600 clamp(14px,1.45vw,19px)/1.25 Arial,sans-serif;
+    text-align: center; cursor: pointer;
   }
-
-  .rank-tier[data-rank="king"]     { width: 36%; min-width: 200px; }
-  .rank-tier[data-rank="soldier"]  { width: 52%; min-width: 240px; }
-  .rank-tier[data-rank="priest"]   { width: 68%; min-width: 280px; }
-  .rank-tier[data-rank="farmer"]   { width: 84%; min-width: 300px; }
-  .rank-tier[data-rank="enslaved"] { width: 100%; min-width: 300px; }
-
-  .rank-tier:hover, .rank-tier:active {
-    transform: scale(1.03) translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.22);
-    filter: brightness(1.06);
+  .rank-tier[data-rank="king"] { width: 66%; }
+  .rank-tier[data-rank="soldier"] { width: 74.5%; }
+  .rank-tier[data-rank="priest"] { width: 83%; }
+  .rank-tier[data-rank="farmer"] { width: 91.5%; }
+  .rank-tier[data-rank="enslaved"] { width: 100%; }
+  .rank-name { font-size: clamp(18px,2vw,26px); font-weight: 850; line-height: 1.15; }
+  .rank-tier:hover,.rank-tier:focus-visible { border-color: #6b4511; }
+  @media(max-height:550px) {
+    #rank-screen { gap: 7px; padding-block: 8px; }
+    .rank-tier { padding-block: 5px; }
+    .pyramid-wrap { gap: 5px; }
   }
-
-  .rank-tier[data-rank="king"]     { background: #FFD700; }
-  .rank-tier[data-rank="soldier"]  { background: #E67E22; }
-  .rank-tier[data-rank="priest"]   { background: #9B59B6; }
-  .rank-tier[data-rank="farmer"]   { background: #27AE60; }
-  .rank-tier[data-rank="enslaved"] { background: #636e72; }
-
-  .rank-emoji { font-size: clamp(1.4rem,3.5vw,2rem); flex-shrink: 0; }
-
-  .rank-info { flex: 1; min-width: 0; }
-  .rank-name {
-    font-family: 'Fredoka One', cursive;
-    font-size: clamp(0.85rem,2.5vw,1.2rem);
-    color: white;
-    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
-    white-space: nowrap;
-  }
-  .rank-desc {
-    font-size: clamp(0.58rem,1.5vw,0.75rem);
-    color: rgba(255,255,255,0.88);
-    font-weight: 700;
-    margin-top: 1px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .rank-badge {
-    background: rgba(0,0,0,0.22);
-    border-radius: 20px;
-    padding: 0.2rem 0.5rem;
-    font-size: clamp(0.55rem,1.4vw,0.7rem);
-    color: rgba(255,255,255,0.95);
-    font-weight: 800;
-    white-space: nowrap;
-    flex-shrink: 0;
-    letter-spacing: 0.5px;
-  }
-
-  .rank-tier::after {
-    content: '';
-    position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
-    background: transparent;
-    transition: left 0.4s;
-    pointer-events: none;
-  }
-  .rank-tier:hover::after { left: 150%; }
 
   .rank-back-btn {
     font-family: 'Fredoka One', cursive;
@@ -450,15 +377,33 @@ button:active:not(:disabled){translate:0 2px}
 <div id="rank-screen" class="screen">
   <div class="sand-dunes" style="opacity:0.4"></div>
 
-  <div class="rank-title" style="z-index:10">⚖️ Choose Your Place in Society</div>
-  <div class="rank-subtitle">Your rank decides how hard the game will be.<br>Kings have it easy. The enslaved have ONE chance.</div>
-
+  <h2 class="rank-title">Choose a role</h2>
   <div class="pyramid-wrap">
-    <div class="rank-tier" data-rank="king"     onclick="startGame('king')">    <span class="rank-emoji">👑</span><div class="rank-info"><div class="rank-name">King</div><div class="rank-desc">Only correct answers fall — no tricks</div></div><div class="rank-badge">∞ LIVES • EASY</div></div>
-    <div class="rank-tier" data-rank="soldier"  onclick="startGame('soldier')"> <span class="rank-emoji">⚔️</span><div class="rank-info"><div class="rank-name">Soldier</div><div class="rank-desc">Moderate speed • Room for error</div></div><div class="rank-badge">7 LIVES • MEDIUM</div></div>
-    <div class="rank-tier" data-rank="priest"   onclick="startGame('priest')">  <span class="rank-emoji">🙏</span><div class="rank-info"><div class="rank-name">Priest</div><div class="rank-desc">Normal speed • No color hints</div></div><div class="rank-badge">5 LIVES • HARD</div></div>
-    <div class="rank-tier" data-rank="farmer"   onclick="startGame('farmer')">  <span class="rank-emoji">🌾</span><div class="rank-info"><div class="rank-name">Farmer</div><div class="rank-desc">Fast fall • No color hints</div></div><div class="rank-badge">2 LIVES • VERY HARD</div></div>
-    <div class="rank-tier" data-rank="enslaved" onclick="startGame('enslaved')"><span class="rank-emoji">😔</span><div class="rank-info"><div class="rank-name">Enslaved</div><div class="rank-desc">Blazing speed • No color hints</div></div><div class="rank-badge">1 LIFE • EXTREME</div></div>
+    <button type="button" class="rank-tier" data-rank="king" onclick="startGame('king')">
+      <span class="rank-name">King</span>
+      <span>Easy · Unlimited lives</span>
+      <span>Only correct answers fall.</span>
+    </button>
+    <button type="button" class="rank-tier" data-rank="soldier" onclick="startGame('soldier')">
+      <span class="rank-name">Soldier</span>
+      <span>Medium · 7 lives</span>
+      <span>Color hints.</span>
+    </button>
+    <button type="button" class="rank-tier" data-rank="priest" onclick="startGame('priest')">
+      <span class="rank-name">Priest</span>
+      <span>Hard · 5 lives</span>
+      <span>No color hints.</span>
+    </button>
+    <button type="button" class="rank-tier" data-rank="farmer" onclick="startGame('farmer')">
+      <span class="rank-name">Farmer</span>
+      <span>Very hard · 2 lives</span>
+      <span>Fast, with no color hints.</span>
+    </button>
+    <button type="button" class="rank-tier" data-rank="enslaved" onclick="startGame('enslaved')">
+      <span class="rank-name">Enslaved person</span>
+      <span>Extreme · 1 life</span>
+      <span>Fastest, with no color hints.</span>
+    </button>
   </div>
 
   <button class="rank-back-btn" onclick="goHome()">← Back</button>
