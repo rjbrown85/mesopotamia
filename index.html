@@ -44,13 +44,13 @@
   #loading-screen.hidden { opacity: 0; pointer-events: none; }
   .loading-text { font-family: 'Fredoka One', cursive; font-size: clamp(1.5rem,4vw,2.5rem); color: var(--brown-dark); }
   .loading-bar-wrap { width: min(80vw,300px); height: 16px; background: var(--sand); border-radius: 8px; border: 3px solid var(--brown); overflow: hidden; }
-  .loading-bar { height: 100%; background: linear-gradient(90deg, var(--orange), var(--yellow)); border-radius: 6px; animation: loadProgress 1.5s ease-out forwards; }
+  .loading-bar { height: 100%; background: var(--orange); border-radius: 6px; animation: loadProgress 1.5s ease-out forwards; }
   @keyframes loadProgress { from { width:0% } to { width:100% } }
 
   /* ===================== MENU ===================== */
   #menu-screen {
     flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(ellipse at center, #FFF8C0 0%, #FFE234 60%, #E6C800 100%);
+    background: #FFF8C0;
     position: relative; overflow: hidden; gap: 0.6rem;
   }
 
@@ -116,7 +116,7 @@
   /* ===================== RANK SCREEN ===================== */
   #rank-screen {
     flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(ellipse at center, #FFF0C0 0%, #FFE234 55%, #C8A800 100%);
+    background: #FFF0C0;
     position: relative; overflow: hidden; gap: 0.5rem;
   }
 
@@ -168,11 +168,11 @@
     filter: brightness(1.06);
   }
 
-  .rank-tier[data-rank="king"]     { background: linear-gradient(135deg, #FFD700, #FFA500); }
-  .rank-tier[data-rank="soldier"]  { background: linear-gradient(135deg, #E67E22, #C0392B); }
-  .rank-tier[data-rank="priest"]   { background: linear-gradient(135deg, #9B59B6, #6C3483); }
-  .rank-tier[data-rank="farmer"]   { background: linear-gradient(135deg, #27AE60, #1E8449); }
-  .rank-tier[data-rank="enslaved"] { background: linear-gradient(135deg, #636e72, #2d3436); }
+  .rank-tier[data-rank="king"]     { background: #FFD700; }
+  .rank-tier[data-rank="soldier"]  { background: #E67E22; }
+  .rank-tier[data-rank="priest"]   { background: #9B59B6; }
+  .rank-tier[data-rank="farmer"]   { background: #27AE60; }
+  .rank-tier[data-rank="enslaved"] { background: #636e72; }
 
   .rank-emoji { font-size: clamp(1.4rem,3.5vw,2rem); flex-shrink: 0; }
 
@@ -209,7 +209,7 @@
   .rank-tier::after {
     content: '';
     position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    background: transparent;
     transition: left 0.4s;
     pointer-events: none;
   }
@@ -231,7 +231,7 @@
   .rank-back-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--brown-dark); }
 
   /* ===================== GAME SCREEN ===================== */
-  #game-screen { flex-direction: column; background: radial-gradient(ellipse at top, #FFF8C0 0%, #FFE234 50%, #E6C800 100%); position: relative; }
+  #game-screen { flex-direction: column; background: #FFF8C0; position: relative; }
 
   .game-header {
     display: flex; align-items: center; justify-content: space-between;
@@ -270,7 +270,7 @@
   .heart.lost { opacity: 0.2; transform: scale(0.75); }
 
   .timer-bar-wrap { height: 5px; background: rgba(0,0,0,0.18); flex-shrink: 0; }
-  .timer-bar { height: 100%; background: linear-gradient(90deg, #27AE60, #FFE234, #E67E22, #C0392B); transition: width 0.08s linear; }
+  .timer-bar { height: 100%; background: #27AE60; transition: width 0.08s linear; }
 
   .danger-strip {
     display: none;
@@ -361,7 +361,7 @@
   /* ===================== RESULT ===================== */
   #result-screen {
     flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(ellipse, #FFF8C0 0%, #FFE234 70%); z-index: 200;
+    background: #FFF8C0; z-index: 200;
   }
 
   .result-card {
@@ -399,7 +399,7 @@
   .btn-secondary:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--brown); }
 </style>
 <style>:root{--grade:#FCEDA3;--deep:#6B4511;--cream:#fffdf7;--clay:inset 2px 3px 4px #ffffffb3,inset -3px -5px 7px #24122221,0 5px 0 color-mix(in srgb,var(--deep) 42%,transparent),0 10px 20px #32212c20}
-body{background:radial-gradient(ellipse at top left,var(--cream),transparent 65%),var(--grade)!important;font-family:'Avenir Next',Arial,sans-serif}
+body{background:var(--cream),var(--grade)!important;font-family:'Avenir Next',Arial,sans-serif}
 h1,h2,h3,.brand-font,.game-title{font-family:'Avenir Next',Arial,sans-serif!important;font-weight:900;letter-spacing:-.025em}
 button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:4px solid #1471b8;outline-offset:3px}
 button:not(:disabled){cursor:pointer}
@@ -407,7 +407,7 @@ button:not(:disabled){cursor:pointer}
 button:not(.remove-btn):not(.crossword-cell),select{box-shadow:inset 1px 2px 2px #ffffff69,inset -1px -3px 4px #0002,0 3px 0 #29192844;border-radius:14px}
 button:active:not(:disabled){translate:0 2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-:root{--yellow:#fceda3;--yellow-light:#fff7cc;--brown:#6b4511}.mode-card{border-width:4px}</style></head>
+:root{--yellow:#fceda3;--yellow-light:#fff7cc;--brown:#6b4511}.mode-card{border-width:4px}</style><style>:root{--subject-canvas:#FCEDA3;--subject-ink:#6B4511;--relief:inset 1px 2px 2px #ffffff80,inset -1px -3px 4px #00000015,0 3px 0 #24202445}body{background:var(--subject-canvas)!important;font-family:Arial,sans-serif}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #00668c;outline-offset:3px}button:not(.crossword-cell):not(.letter):not(.segment),.card-front,.card-back,.mode-card,.qcard,.answer,.setup-box,.win-card,.prompt,.glass-panel{border-radius:14px;box-shadow:var(--relief)}#loading-screen,#menu-screen,#rank-screen,#game-screen,#result-screen{background:var(--subject-canvas)!important}.sand-dunes,.floating-emoji{display:none}.mode-card,.rank-tier{box-shadow:var(--relief)!important}.game-title{text-shadow:none}.rank-tier[data-rank]{background:#fffdf7;color:#3d2a12}.rank-tier[data-rank] *{color:#3d2a12;text-shadow:none}</style></head>
 <body>
 
 <!-- Loading -->
@@ -443,9 +443,7 @@ button:active:not(:disabled){translate:0 2px}
     <div class="mode-card soc" onclick="chooseMode('social')"><span class="mode-icon">👑</span><div class="mode-name">Society</div><div class="mode-desc">Ranks & power</div></div>
   </div>
 
-  <div style="margin-top:0.8rem;font-size:clamp(0.6rem,1.6vw,0.8rem);color:var(--brown);font-weight:700;z-index:10;text-align:center;letter-spacing:1px">
-    👆 Choose a topic — then pick your rank in society!
-  </div>
+  
 </div>
 
 <!-- ==================== RANK SCREEN ==================== -->
@@ -992,10 +990,10 @@ function spawnItem(text, isCorrect, color, arenaW, arenaH, qEmoji, cfg) {
 
   // In enslaved mode correct answer has NO color hint — blends with wrong answers
   if(isCorrect && !cfg.hideCorrect){
-    bubble.style.background='radial-gradient(circle at 35% 35%,'+lighten(color)+','+color+')';
+    bubble.style.background=color;
     bubble.textContent = qEmoji;
   } else {
-    bubble.style.background='radial-gradient(circle at 35% 35%,#e8c97a,#c0a030)';
+    bubble.style.background='#e8c97a';
     bubble.textContent = ['🏺','📜','🌾','⚔️','💰','🗿','🐂','🌊'][Math.floor(Math.random()*8)];
   }
   bubble.style.fontSize=(size*0.38)+'px';
