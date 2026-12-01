@@ -54,7 +54,7 @@ button:not(:disabled){cursor:pointer}
 button:not(.remove-btn):not(.crossword-cell),select{box-shadow:inset 1px 2px 2px #ffffff69,inset -1px -3px 4px #0002,0 3px 0 #29192844;border-radius:14px}
 button:active:not(:disabled){translate:0 2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-</style><style>:root{--subject-canvas:#FCEDA3;--subject-ink:#6B4511;--relief:inset 1px 2px 2px #ffffff80,inset -1px -3px 4px #00000015,0 3px 0 #24202445}body{background:var(--subject-canvas)!important;font-family:Arial,sans-serif}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #00668c;outline-offset:3px}button:not(.crossword-cell):not(.letter):not(.segment),.card-front,.card-back,.mode-card,.qcard,.answer,.setup-box,.win-card,.prompt,.glass-panel{border-radius:14px;box-shadow:var(--relief)}</style></head>
+</style><style>:root{--subject-canvas:#FCEDA3;--subject-ink:#6B4511;--relief:inset 1px 2px 2px #ffffff80,inset -1px -3px 4px #00000015,0 3px 0 #24202445}body{background:var(--subject-canvas)!important;font-family:Arial,sans-serif}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #00668c;outline-offset:3px}button:not(.crossword-cell):not(.letter):not(.segment),.card-front,.card-back,.mode-card,.qcard,.answer,.setup-box,.win-card,.prompt,.glass-panel{border-radius:14px;box-shadow:var(--relief)}.flipped.perspective{height:auto;min-height:28rem}.flipped .card-inner{height:auto;transform:none!important}.flipped .card-inner>div:first-child{display:none}.flipped .card-inner>div:nth-child(2){position:relative;height:auto;min-height:28rem;overflow:visible;transform:none}</style></head>
 <body class="bg-gray-50 min-h-screen p-4 md:p-8 font-sans">
 
     <header class="text-center mb-10">
@@ -205,7 +205,7 @@ button:active:not(:disabled){translate:0 2px}
                     <div class="absolute inset-0 w-full h-full backface-hidden ${goal.color} rounded-2xl shadow-xl flex flex-col items-center justify-center p-6 text-white text-center">
                         <div class="text-6xl font-black mb-4 select-none">${['🤝','🥣','🩺','📚','⚖️','💧','☀️','🛠️','🌉','🟰','🏘️','♻️','🌍','🐟','🌳','🕊️','🌐'][goal.id-1]} ${goal.id}</div>
                         <h2 class="text-2xl font-bold uppercase tracking-wider leading-tight select-none">${goal.name}</h2>
-                        <p class="mt-8 text-sm opacity-80 italic">Click to read</p>
+                        
                     </div>
                     <!-- Back -->
                     <div class="absolute inset-0 w-full h-full backface-hidden bg-white rounded-2xl shadow-xl rotate-y-180 flex flex-col p-6 border-4 border-gray-100 overflow-y-auto">
