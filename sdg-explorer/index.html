@@ -4,263 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UN Sustainable Development Goals Explorer</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        header {
-            text-align: center;
-            color: white;
-            margin-bottom: 40px;
-        }
-
-        h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
-
-        .subtitle {
-            font-size: 1.2em;
-            opacity: 0.9;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 25px;
-            margin-bottom: 40px;
-        }
-
-        .card-container {
-            perspective: 1000px;
-            height: 350px;
-        }
-
-        .card {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 0.6s;
-            cursor: pointer;
-        }
-
-        .card.flipped {
-            transform: rotateY(180deg);
-        }
-
-        .card-front, .card-back {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .card-front {
-            background: white;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-        }
-
-        .card-back {
-            background: white;
-            transform: rotateY(180deg);
-            overflow-y: auto;
-        }
-
-        .sdg-icon {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.5em;
-            margin-bottom: 20px;
-            color: white;
-            font-weight: bold;
-        }
-
-        .sdg-number {
-            font-size: 0.5em;
-            margin-bottom: 5px;
-            opacity: 0.9;
-        }
-
-        .card-title {
-            font-size: 1.4em;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 10px;
-        }
-
-        .card-subtitle {
-            font-size: 0.9em;
-            color: #666;
-            font-style: italic;
-        }
-
-        .back-content h3 {
-            color: #333;
-            margin-bottom: 15px;
-            font-size: 1.2em;
-            border-bottom: 3px solid;
-            padding-bottom: 10px;
-        }
-
-        .definition {
-            font-size: 1.05em;
-            line-height: 1.6;
-            color: #444;
-            margin-bottom: 20px;
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-        }
-
-        .questions {
-            margin-bottom: 20px;
-        }
-
-        .questions h4 {
-            color: #555;
-            margin-bottom: 10px;
-            font-size: 1.1em;
-        }
-
-        .questions ol {
-            padding-left: 20px;
-            line-height: 1.8;
-            color: #555;
-        }
-
-        .questions li {
-            margin-bottom: 8px;
-        }
-
-        .quest {
-            background: #e3f2fd;
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #2196F3;
-        }
-
-        .quest h4 {
-            color: #1976D2;
-            margin-bottom: 10px;
-            font-size: 1.1em;
-        }
-
-        .quest p {
-            margin-bottom: 10px;
-            color: #555;
-            line-height: 1.6;
-        }
-
-        .quest a {
-            display: inline-block;
-            background: #2196F3;
-            color: white;
-            padding: 10px 20px;
-            text-decoration: none;
-            border-radius: 5px;
-            font-weight: bold;
-            transition: background 0.3s;
-        }
-
-        .quest a:hover {
-            background: #1976D2;
-        }
-
-        .flip-instruction {
-            position: absolute;
-            bottom: 15px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: #999;
-            font-size: 0.85em;
-            font-style: italic;
-        }
-
-        /* SDG Color Classes */
-        .sdg-1 { background: #E5243B; }
-        .sdg-2 { background: #DDA63A; }
-        .sdg-3 { background: #4C9F38; }
-        .sdg-4 { background: #C5192D; }
-        .sdg-5 { background: #FF3A21; }
-        .sdg-6 { background: #26BDE2; }
-        .sdg-7 { background: #FCC30B; }
-        .sdg-8 { background: #A21942; }
-        .sdg-9 { background: #FD6925; }
-        .sdg-10 { background: #DD1367; }
-        .sdg-11 { background: #FD9D24; }
-        .sdg-12 { background: #BF8B2E; }
-        .sdg-13 { background: #3F7E44; }
-        .sdg-14 { background: #0A97D9; }
-        .sdg-15 { background: #56C02B; }
-        .sdg-16 { background: #00689D; }
-        .sdg-17 { background: #19486A; }
-
-        .back-border-1 { border-top: 5px solid #E5243B; }
-        .back-border-2 { border-top: 5px solid #DDA63A; }
-        .back-border-3 { border-top: 5px solid #4C9F38; }
-        .back-border-4 { border-top: 5px solid #C5192D; }
-        .back-border-5 { border-top: 5px solid #FF3A21; }
-        .back-border-6 { border-top: 5px solid #26BDE2; }
-        .back-border-7 { border-top: 5px solid #FCC30B; }
-        .back-border-8 { border-top: 5px solid #A21942; }
-        .back-border-9 { border-top: 5px solid #FD6925; }
-        .back-border-10 { border-top: 5px solid #DD1367; }
-        .back-border-11 { border-top: 5px solid #FD9D24; }
-        .back-border-12 { border-top: 5px solid #BF8B2E; }
-        .back-border-13 { border-top: 5px solid #3F7E44; }
-        .back-border-14 { border-top: 5px solid #0A97D9; }
-        .back-border-15 { border-top: 5px solid #56C02B; }
-        .back-border-16 { border-top: 5px solid #00689D; }
-        .back-border-17 { border-top: 5px solid #19486A; }
-
-        @media (max-width: 768px) {
-            h1 { font-size: 1.8em; }
-            .grid { grid-template-columns: 1fr; }
-        }
-    </style>
-<style>:root{--grade:#FCEDA3;--deep:#6B4511;--cream:#fffdf7;--clay:inset 2px 3px 4px #ffffffb3,inset -3px -5px 7px #24122221,0 5px 0 color-mix(in srgb,var(--deep) 42%,transparent),0 10px 20px #32212c20}
-body{background:radial-gradient(ellipse at top left,var(--cream),transparent 65%),var(--grade)!important;font-family:'Avenir Next',Arial,sans-serif}
-h1,h2,h3,.brand-font,.game-title{font-family:'Avenir Next',Arial,sans-serif!important;font-weight:900;letter-spacing:-.025em}
-button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:4px solid #1471b8;outline-offset:3px}
-button:not(:disabled){cursor:pointer}
-.setup-box,.mode-card,.play-card,.stat-box,.win-card,.topbar,.question-card,.results-card,main.rounded-3xl,.card,.passage,.card-front,.card-back,.backface-hidden,.dialogue-panel,#cabinet,.btn-touch,.rounded-2xl.shadow-lg{border:3px solid color-mix(in srgb,var(--deep) 45%,white);border-radius:22px;box-shadow:var(--clay)!important}
-button:not(.remove-btn):not(.crossword-cell),select{box-shadow:inset 1px 2px 2px #ffffff69,inset -1px -3px 4px #0002,0 3px 0 #29192844;border-radius:14px}
-button:active:not(:disabled){translate:0 2px}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-header{color:var(--deep)}header h1{text-shadow:none}.card-front,.card-back{border-color:#b59c74}</style></head>
+    
+<style>:root{--subject-canvas:#FCEDA3;--subject-ink:#6B4511;--relief:inset 1px 2px 2px #ffffff80,inset -1px -3px 4px #00000015,0 3px 0 #24202445}body{background:var(--subject-canvas)!important;font-family:Arial,sans-serif}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #00668c;outline-offset:3px}button:not(.crossword-cell):not(.letter):not(.segment),.card-front,.card-back,.mode-card,.qcard,.answer,.setup-box,.win-card,.prompt,.glass-panel{border-radius:14px;box-shadow:var(--relief)}*{box-sizing:border-box}body{margin:0;padding:clamp(12px,3vw,42px);color:#33250c}.container{max-width:1350px;margin:auto}header h1{font-size:clamp(27px,3.5vw,48px);margin:0 0 20px}#sdg-grid,.sdg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:16px}.goal{padding:20px 14px;min-height:160px;border:3px solid #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:700 22px Arial;cursor:pointer}.goal strong{background:#fffdf7;color:#211b14;border-radius:8px;padding:4px 9px}.symbol{font-size:42px}dialog{width:min(680px,94vw);max-height:90dvh;overflow:auto;background:#fffdf7;border:6px solid;border-radius:18px;padding:clamp(16px,3vw,34px);box-shadow:var(--relief);font:clamp(18px,2vw,24px)/1.38 Arial;color:#282216}dialog::backdrop{background:#201a118c}dialog h2{margin:.5em 0}dialog h3{font-size:1em}dialog p{margin:.65em 0}dialog a{color:#674100}.close{font:700 18px Arial;padding:8px 16px;background:#fff3c0;cursor:pointer}</style></head>
 <body>
     <div class="container">
         <header>
             <h1>🌍 UN Sustainable Development Goals</h1>
-            <p class="subtitle">Click any card to explore and learn more</p>
+            
         </header>
 
         <div class="grid" id="sdg-grid"></div>
@@ -542,55 +292,23 @@ header{color:var(--deep)}header h1{text-shadow:none}.card-front,.card-back{borde
             }
         ];
 
+        const goalColors = ["#E5243B", "#DDA63A", "#4C9F38", "#C5192D", "#FF3A21", "#26BDE2", "#FCC30B", "#A21942", "#FD6925", "#DD1367", "#FD9D24", "#BF8B2E", "#3F7E44", "#0A97D9", "#56C02B", "#00689D", "#19486A"];
+        const detail = document.createElement('dialog');
+        detail.setAttribute('aria-labelledby','goal-title');
+        document.body.append(detail);
         function createCard(sdg) {
-            const cardContainer = document.createElement('div');
-            cardContainer.className = 'card-container';
-
-            const card = document.createElement('div');
-            card.className = 'card';
-
-            // Front of card
-            const front = document.createElement('div');
-            front.className = 'card-front';
-            front.innerHTML = `
-                <div class="sdg-icon sdg-${sdg.number}">
-                    <div>
-                        <div class="sdg-number">#${sdg.number}</div>
-                        ${sdg.icon}
-                    </div>
-                </div>
-                <div class="card-title">${sdg.title}</div>
-                <div class="card-subtitle">Click to learn more</div>
-                <div class="flip-instruction">👆 Tap to flip</div>
-            `;
-
-            // Back of card
-            const back = document.createElement('div');
-            back.className = `card-back back-border-${sdg.number}`;
-            back.innerHTML = `
-                <h3>Goal #${sdg.number}: ${sdg.title}</h3>
-                <div class="definition">${sdg.definition}</div>
-                
-                <div class="quest">
-                    <h4>🔍 Internet Quest</h4>
-                    <p>${sdg.quest.description}</p>
-                    <p><strong>Your Task:</strong> ${sdg.quest.task}</p>
-                    <a href="${sdg.quest.link}" target="_blank">Start Quest →</a>
-                </div>
-            `;
-
-            card.appendChild(front);
-            card.appendChild(back);
-            cardContainer.appendChild(card);
-
-            // Add flip functionality
-            card.addEventListener('click', function() {
-                this.classList.toggle('flipped');
-            });
-
-            return cardContainer;
+            const front = document.createElement('button');
+            front.className='goal';
+            front.style.backgroundColor=goalColors[sdg.number-1];
+            front.innerHTML=`<span class="symbol" aria-hidden="true">${sdg.icon}</span><strong>${sdg.number}. ${sdg.title}</strong>`;
+            front.onclick=()=>{
+                detail.style.borderColor=goalColors[sdg.number-1];
+                detail.innerHTML=`<button class="close">← Goals</button><h2 id="goal-title">${sdg.number}. ${sdg.title}</h2><p>${sdg.definition}</p><h3>Research question</h3><p>${sdg.quest.description}</p><p>${sdg.quest.task}</p><a href="${sdg.quest.link}" target="_blank" rel="noopener">Open resource ↗</a>`;
+                detail.querySelector('.close').onclick=()=>detail.close();
+                detail.showModal();detail.scrollTop=0;
+            };
+            return front;
         }
-
         // Generate all SDG cards
         const grid = document.getElementById('sdg-grid');
         sdgData.forEach(sdg => {
