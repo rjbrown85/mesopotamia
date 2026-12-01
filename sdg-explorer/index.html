@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UN Sustainable Development Goals Explorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card-container {
+            perspective: 1000px;
+            height: 350px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-front {
+            background: white;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .card-back {
+            background: white;
+            transform: rotateY(180deg);
+            overflow-y: auto;
+        }
+
+        .sdg-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .sdg-number {
+            font-size: 0.5em;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+
+        .card-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .card-subtitle {
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+        }
+
+        .back-content h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            border-bottom: 3px solid;
+            padding-bottom: 10px;
+        }
+
+        .definition {
+            font-size: 1.05em;
+            line-height: 1.6;
+            color: #444;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .questions {
+            margin-bottom: 20px;
+        }
+
+        .questions h4 {
+            color: #555;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .questions ol {
+            padding-left: 20px;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .questions li {
+            margin-bottom: 8px;
+        }
+
+        .quest {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #2196F3;
+        }
+
+        .quest h4 {
+            color: #1976D2;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .quest p {
+            margin-bottom: 10px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .quest a {
+            display: inline-block;
+            background: #2196F3;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .quest a:hover {
+            background: #1976D2;
+        }
+
+        .flip-instruction {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #999;
+            font-size: 0.85em;
+            font-style: italic;
+        }
+
+        /* SDG Color Classes */
+        .sdg-1 { background: #E5243B; }
+        .sdg-2 { background: #DDA63A; }
+        .sdg-3 { background: #4C9F38; }
+        .sdg-4 { background: #C5192D; }
+        .sdg-5 { background: #FF3A21; }
+        .sdg-6 { background: #26BDE2; }
+        .sdg-7 { background: #FCC30B; }
+        .sdg-8 { background: #A21942; }
+        .sdg-9 { background: #FD6925; }
+        .sdg-10 { background: #DD1367; }
+        .sdg-11 { background: #FD9D24; }
+        .sdg-12 { background: #BF8B2E; }
+        .sdg-13 { background: #3F7E44; }
+        .sdg-14 { background: #0A97D9; }
+        .sdg-15 { background: #56C02B; }
+        .sdg-16 { background: #00689D; }
+        .sdg-17 { background: #19486A; }
+
+        .back-border-1 { border-top: 5px solid #E5243B; }
+        .back-border-2 { border-top: 5px solid #DDA63A; }
+        .back-border-3 { border-top: 5px solid #4C9F38; }
+        .back-border-4 { border-top: 5px solid #C5192D; }
+        .back-border-5 { border-top: 5px solid #FF3A21; }
+        .back-border-6 { border-top: 5px solid #26BDE2; }
+        .back-border-7 { border-top: 5px solid #FCC30B; }
+        .back-border-8 { border-top: 5px solid #A21942; }
+        .back-border-9 { border-top: 5px solid #FD6925; }
+        .back-border-10 { border-top: 5px solid #DD1367; }
+        .back-border-11 { border-top: 5px solid #FD9D24; }
+        .back-border-12 { border-top: 5px solid #BF8B2E; }
+        .back-border-13 { border-top: 5px solid #3F7E44; }
+        .back-border-14 { border-top: 5px solid #0A97D9; }
+        .back-border-15 { border-top: 5px solid #56C02B; }
+        .back-border-16 { border-top: 5px solid #00689D; }
+        .back-border-17 { border-top: 5px solid #19486A; }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8em; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+<style>:root{--grade:#FCEDA3;--deep:#6B4511;--cream:#fffdf7;--clay:inset 2px 3px 4px #ffffffb3,inset -3px -5px 7px #24122221,0 5px 0 color-mix(in srgb,var(--deep) 42%,transparent),0 10px 20px #32212c20}
+body{background:radial-gradient(ellipse at top left,var(--cream),transparent 65%),var(--grade)!important;font-family:'Avenir Next',Arial,sans-serif}
+h1,h2,h3,.brand-font,.game-title{font-family:'Avenir Next',Arial,sans-serif!important;font-weight:900;letter-spacing:-.025em}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:4px solid #1471b8;outline-offset:3px}
+button:not(:disabled){cursor:pointer}
+.setup-box,.mode-card,.play-card,.stat-box,.win-card,.topbar,.question-card,.results-card,main.rounded-3xl,.card,.passage,.card-front,.card-back,.backface-hidden,.dialogue-panel,#cabinet,.btn-touch,.rounded-2xl.shadow-lg{border:3px solid color-mix(in srgb,var(--deep) 45%,white);border-radius:22px;box-shadow:var(--clay)!important}
+button:not(.remove-btn):not(.crossword-cell),select{box-shadow:inset 1px 2px 2px #ffffff69,inset -1px -3px 4px #0002,0 3px 0 #29192844;border-radius:14px}
+button:active:not(:disabled){translate:0 2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+header{color:var(--deep)}header h1{text-shadow:none}.card-front,.card-back{border-color:#b59c74}</style></head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 UN Sustainable Development Goals</h1>
+            <p class="subtitle">Click any card to explore and learn more</p>
+        </header>
+
+        <div class="grid" id="sdg-grid"></div>
+    </div>
+
+    <script>
+        const sdgData = [
+            {
+                number: 1,
+                title: "No Poverty",
+                icon: "💰",
+                definition: "Making sure everyone in the world has enough money for food, shelter, and basic needs. No one should have to live without these important things.",
+                questions: [
+                    "What are three basic needs that all people should have?",
+                    "Why is it important that everyone has enough money for food and shelter?",
+                    "What is one way your community helps people who do not have enough money?"
+                ],
+                quest: {
+                    description: "Visit this page to learn about poverty around the world and what kids can do to help.",
+                    link: "https://www.un.org/sustainabledevelopment/poverty/",
+                    task: "Find one fact about poverty that surprised you and write it down."
+                }
+            },
+            {
+                number: 2,
+                title: "Zero Hunger",
+                icon: "🌾",
+                definition: "Making sure everyone has enough healthy food to eat every day. This means growing enough food and making sure it reaches all people, especially children.",
+                questions: [
+                    "Why do people need healthy food every day?",
+                    "What might happen to children who do not get enough food?",
+                    "What is one food that is grown in your country?"
+                ],
+                quest: {
+                    description: "Learn about food and farming around the world.",
+                    link: "https://www.fao.org/kids/en/",
+                    task: "Explore the FAO Kids page and find one interesting fact about where food comes from."
+                }
+            },
+            {
+                number: 3,
+                title: "Good Health",
+                icon: "❤️",
+                definition: "Helping everyone stay healthy and get medical care when they are sick. This includes having doctors, hospitals, and medicine for everyone who needs it.",
+                questions: [
+                    "What are three things you do to stay healthy?",
+                    "Why is it important for everyone to have access to doctors and medicine?",
+                    "How can you help others stay healthy?"
+                ],
+                quest: {
+                    description: "Learn about staying healthy and helping others.",
+                    link: "https://kidshealth.org/en/kids/",
+                    task: "Find one tip for staying healthy and share it with a classmate."
+                }
+            },
+            {
+                number: 4,
+                title: "Quality Education",
+                icon: "📚",
+                definition: "Making sure all children can go to school and learn important skills. Everyone deserves a chance to learn and grow, no matter where they live.",
+                questions: [
+                    "Why is education important for your future?",
+                    "What is your favorite thing to learn about at school?",
+                    "How does education help people make the world better?"
+                ],
+                quest: {
+                    description: "Explore education around the world.",
+                    link: "https://www.un.org/sustainabledevelopment/education/",
+                    task: "Read about education and write one reason why all children should be able to go to school."
+                }
+            },
+            {
+                number: 5,
+                title: "Gender Equality",
+                icon: "⚖️",
+                definition: "Treating boys and girls, men and women fairly and equally. Everyone should have the same chances to learn, work, and make choices about their lives.",
+                questions: [
+                    "What does it mean to treat people equally?",
+                    "Can you think of a job that both men and women can do?",
+                    "How can you make sure you treat everyone fairly?"
+                ],
+                quest: {
+                    description: "Learn about gender equality and fairness.",
+                    link: "https://www.un.org/sustainabledevelopment/gender-equality/",
+                    task: "Find one example of how people are working for gender equality."
+                }
+            },
+            {
+                number: 6,
+                title: "Clean Water",
+                icon: "💧",
+                definition: "Making sure everyone has clean, safe water to drink and use. Clean water is necessary for drinking, cooking, washing, and staying healthy.",
+                questions: [
+                    "How do you use water every day?",
+                    "Why is clean water important for health?",
+                    "What are two ways you can save water at home or school?"
+                ],
+                quest: {
+                    description: "Learn about water and why it is important.",
+                    link: "https://www.natgeokids.com/uk/discover/science/nature/water-facts/",
+                    task: "Find three interesting facts about water on Earth."
+                }
+            },
+            {
+                number: 7,
+                title: "Clean Energy",
+                icon: "⚡",
+                definition: "Using energy from natural sources like the sun and wind instead of coal and oil. Clean energy does not pollute the air and is better for our planet.",
+                questions: [
+                    "What are three sources of clean energy?",
+                    "How does your home use energy?",
+                    "Why is clean energy better for the Earth than burning coal or oil?"
+                ],
+                quest: {
+                    description: "Explore renewable energy sources.",
+                    link: "https://climatekids.nasa.gov/energy/",
+                    task: "Learn about solar and wind energy. Which one do you think works better where you live?"
+                }
+            },
+            {
+                number: 8,
+                title: "Good Jobs",
+                icon: "💼",
+                definition: "Making sure people have good jobs that pay fair wages and are safe to work in. Everyone who works should be treated with respect and paid fairly.",
+                questions: [
+                    "What job would you like to have when you grow up?",
+                    "Why is it important for people to have safe jobs?",
+                    "What does a fair wage mean?"
+                ],
+                quest: {
+                    description: "Learn about work and jobs.",
+                    link: "https://www.un.org/sustainabledevelopment/economic-growth/",
+                    task: "Find one fact about why good jobs are important for communities."
+                }
+            },
+            {
+                number: 9,
+                title: "Innovation",
+                icon: "🏗️",
+                definition: "Building things like roads, bridges, schools, and creating new inventions that help people live better lives. This includes technology and new ideas.",
+                questions: [
+                    "What is one invention that makes your life easier?",
+                    "Why are roads and bridges important?",
+                    "Can you think of something new that would help your school or community?"
+                ],
+                quest: {
+                    description: "Explore inventions and innovation.",
+                    link: "https://www.sciencekids.co.nz/sciencefacts/engineering.html",
+                    task: "Find one cool invention or engineering project that helps people."
+                }
+            },
+            {
+                number: 10,
+                title: "Reduced Inequalities",
+                icon: "🤝",
+                definition: "Making sure everyone is treated fairly, no matter where they come from, how much money they have, or what they look like. Everyone deserves equal opportunities.",
+                questions: [
+                    "What does inequality mean?",
+                    "How can you help someone who is being treated unfairly?",
+                    "Why is it important that everyone has equal chances?"
+                ],
+                quest: {
+                    description: "Learn about fairness and equality.",
+                    link: "https://www.un.org/sustainabledevelopment/inequality/",
+                    task: "Read about inequality and write one way to make the world more fair."
+                }
+            },
+            {
+                number: 11,
+                title: "Sustainable Cities",
+                icon: "🏙️",
+                definition: "Building cities and towns that are clean, safe, and good for the environment. This means having parks, clean air, good transportation, and safe places to live.",
+                questions: [
+                    "What do you like most about your city or town?",
+                    "What is one thing that would make your community better?",
+                    "Why are parks and green spaces important in cities?"
+                ],
+                quest: {
+                    description: "Explore cities and communities.",
+                    link: "https://www.un.org/sustainabledevelopment/cities/",
+                    task: "Find one idea for making cities more sustainable and environmentally friendly."
+                }
+            },
+            {
+                number: 12,
+                title: "Responsible Consumption",
+                icon: "♻️",
+                definition: "Using resources wisely and not wasting things. This means reducing trash, recycling, and only buying what we really need to protect the Earth.",
+                questions: [
+                    "What are three things you can recycle?",
+                    "How can you reduce waste at school or home?",
+                    "Why is it important not to waste food, water, or energy?"
+                ],
+                quest: {
+                    description: "Learn about reducing, reusing, and recycling.",
+                    link: "https://www.epa.gov/recycle/students",
+                    task: "Find three ways you can reduce waste in your daily life."
+                }
+            },
+            {
+                number: 13,
+                title: "Climate Action",
+                icon: "🌡️",
+                definition: "Taking action to stop climate change and protect our planet from getting too hot. This means using less fossil fuel and taking care of nature.",
+                questions: [
+                    "What is climate change?",
+                    "What are two ways climate change affects the Earth?",
+                    "What is one action you can take to help fight climate change?"
+                ],
+                quest: {
+                    description: "Learn about climate change and what you can do.",
+                    link: "https://climatekids.nasa.gov/climate-change-meaning/",
+                    task: "Read about climate change and find one thing kids can do to help."
+                }
+            },
+            {
+                number: 14,
+                title: "Life Below Water",
+                icon: "🐠",
+                definition: "Protecting oceans, seas, and the animals that live in water. This means keeping water clean and making sure fish and sea creatures can survive.",
+                questions: [
+                    "Why are oceans important for Earth?",
+                    "Name three animals that live in the ocean.",
+                    "What are two ways humans harm ocean life?"
+                ],
+                quest: {
+                    description: "Explore ocean life and conservation.",
+                    link: "https://ocean.si.edu/ocean-life/ocean-life-kids",
+                    task: "Learn about one ocean animal and write down an interesting fact about it."
+                }
+            },
+            {
+                number: 15,
+                title: "Life on Land",
+                icon: "🌳",
+                definition: "Protecting forests, animals, and plants that live on land. This includes stopping deforestation and making sure animals have safe places to live.",
+                questions: [
+                    "Why are forests important for Earth?",
+                    "Name three endangered animals.",
+                    "What can you do to help protect animals and plants?"
+                ],
+                quest: {
+                    description: "Learn about forests and wildlife.",
+                    link: "https://www.natgeokids.com/uk/category/discover/nature/",
+                    task: "Choose one endangered animal and learn why it needs protection."
+                }
+            },
+            {
+                number: 16,
+                title: "Peace and Justice",
+                icon: "⚖️",
+                definition: "Creating a world where everyone is treated fairly under the law and people live in peace without violence. Everyone deserves to be safe and have their rights protected.",
+                questions: [
+                    "What does peace mean to you?",
+                    "Why are laws and rules important?",
+                    "How can you help create peace in your school or community?"
+                ],
+                quest: {
+                    description: "Learn about peace and human rights.",
+                    link: "https://www.un.org/sustainabledevelopment/peace-justice/",
+                    task: "Read about peace and justice. Write one way to solve conflicts peacefully."
+                }
+            },
+            {
+                number: 17,
+                title: "Partnerships",
+                icon: "🤝",
+                definition: "Working together across countries and communities to achieve all the sustainable goals. When countries and people cooperate, we can solve big problems together.",
+                questions: [
+                    "Why is teamwork important?",
+                    "Can you think of a problem that is easier to solve when people work together?",
+                    "How can different countries help each other?"
+                ],
+                quest: {
+                    description: "Learn about global cooperation.",
+                    link: "https://www.un.org/sustainabledevelopment/globalpartnerships/",
+                    task: "Find one example of how countries work together to solve problems."
+                }
+            }
+        ];
+
+        function createCard(sdg) {
+            const cardContainer = document.createElement('div');
+            cardContainer.className = 'card-container';
+
+            const card = document.createElement('div');
+            card.className = 'card';
+
+            // Front of card
+            const front = document.createElement('div');
+            front.className = 'card-front';
+            front.innerHTML = `
+                <div class="sdg-icon sdg-${sdg.number}">
+                    <div>
+                        <div class="sdg-number">#${sdg.number}</div>
+                        ${sdg.icon}
+                    </div>
+                </div>
+                <div class="card-title">${sdg.title}</div>
+                <div class="card-subtitle">Click to learn more</div>
+                <div class="flip-instruction">👆 Tap to flip</div>
+            `;
+
+            // Back of card
+            const back = document.createElement('div');
+            back.className = `card-back back-border-${sdg.number}`;
+            back.innerHTML = `
+                <h3>Goal #${sdg.number}: ${sdg.title}</h3>
+                <div class="definition">${sdg.definition}</div>
+                
+                <div class="quest">
+                    <h4>🔍 Internet Quest</h4>
+                    <p>${sdg.quest.description}</p>
+                    <p><strong>Your Task:</strong> ${sdg.quest.task}</p>
+                    <a href="${sdg.quest.link}" target="_blank">Start Quest →</a>
+                </div>
+            `;
+
+            card.appendChild(front);
+            card.appendChild(back);
+            cardContainer.appendChild(card);
+
+            // Add flip functionality
+            card.addEventListener('click', function() {
+                this.classList.toggle('flipped');
+            });
+
+            return cardContainer;
+        }
+
+        // Generate all SDG cards
+        const grid = document.getElementById('sdg-grid');
+        sdgData.forEach(sdg => {
+            grid.appendChild(createCard(sdg));
+        });
+    </script>
+</body>
+</html>
